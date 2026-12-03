@@ -151,6 +151,23 @@ describe("beginner method", () => {
   });
 });
 
+describe("cross cases", () => {
+  it("each case moves the front white edge into place and keeps the other three cross edges", async () => {
+    const { STEPS } = await import("../src/data/beginner");
+    const cases = STEPS.flatMap((s) => s.algs).filter((a) => a.crossCase);
+    expect(cases.length).toBeGreaterThanOrEqual(10);
+    for (const a of cases) {
+      const o = orbits(await apply(new Alg(a.moves).invert().toString()));
+      for (const slot of [1, 2, 3]) {
+        expect(o.EDGES.pieces[slot], `${a.name}: edge ${slot}`).toBe(slot);
+        expect(o.EDGES.orientation[slot], `${a.name}: edge ${slot} flip`).toBe(0);
+      }
+      // The front edge starts somewhere else and the moves bring it home, so the moves are not a no-op.
+      expect(o.EDGES.pieces[0] !== 0 || o.EDGES.orientation[0] !== 0, a.name).toBe(true);
+    }
+  });
+});
+
 describe("F2L coverage", () => {
   it("covers every distinct pair arrangement once, up to turns of the top layer", async () => {
     const classes = new Set<string>();

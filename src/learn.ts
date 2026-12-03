@@ -58,7 +58,7 @@ const steps: Screen[] = STEPS.map((s, i) => ({
               (a) => `<div class="alg-row">
           <span class="label">${esc(a.name)}</span>
           <span class="moves">${esc(a.moves)}</span>
-          <button class="btn small" data-alg="${esc(a.moves)}" data-name="${esc(a.name)}">Show on cube</button>
+          <button class="btn small" data-alg="${esc(a.moves)}" data-name="${esc(a.name)}"${a.fromSolved ? " data-solved" : ""}>Show on cube</button>
           ${a.note ? `<span class="small muted">${esc(a.note)}</span>` : ""}
         </div>`,
             )
@@ -177,6 +177,9 @@ stepEl.addEventListener("click", (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>("[data-alg],[data-move]");
   if (!t) return;
   if (t.dataset.alg) {
+    if (t.dataset.solved !== undefined) {
+      return load(t.dataset.alg, "end", `${t.dataset.name}: ${t.dataset.alg}`, true);
+    }
     const keep = screens[index].diagrams?.length ? lastSetup : "";
     load(t.dataset.alg, keep ? "start" : "end", `${t.dataset.name}: ${t.dataset.alg}`, true, keep);
   }

@@ -4,6 +4,10 @@ export interface BeginnerAlg {
   note?: string;
   /** True when the alg leaves the first two layers untouched (checked by tests). */
   keepsF2L?: boolean;
+  /** The 3D cube is set up so that these moves are the solution, which shows the case they fix. */
+  fromSolved?: boolean;
+  /** Cross cases only: tests check that the other three cross edges stay in place. */
+  crossCase?: boolean;
 }
 /** A small top-down picture of a cube state. */
 export interface Diagram {
@@ -56,15 +60,41 @@ export const STEPS: BeginnerStep[] = [
     title: "White cross",
     goal: "Make a white cross on the top face. Each edge's side colour matches its centre.",
     body: [
-      "Move each white edge next to its matching centre, then turn that face so white points up.",
+      "Turn the whole cube sideways until the centre that matches the edge's other colour is in front. Keep white on top. The edge belongs at the top front.",
+      "Find where the edge is now and use the matching row below. Each row keeps the cross edges you have already built.",
+      "An edge in the top layer in the wrong place: turn the face above it a half turn to push it to the bottom, then use the bottom rows.",
       "When the cross is done, flip the cube so white is on the bottom.",
     ],
-    algs: [],
+    algs: [
+      {
+        name: "Bottom, white facing down",
+        moves: "F2",
+        note: "Turn D until the edge is under the front centre first.",
+        fromSolved: true,
+        crossCase: true,
+      },
+      {
+        name: "Bottom, white facing sideways",
+        moves: "R' D R F'",
+        note: "Turn D until the edge is at the front bottom first.",
+        fromSolved: true,
+        crossCase: true,
+      },
+      { name: "Front right, white facing front", moves: "U' R U", fromSolved: true, crossCase: true },
+      { name: "Front right, white facing right", moves: "F'", fromSolved: true, crossCase: true },
+      { name: "Front left, white facing front", moves: "U L' U'", fromSolved: true, crossCase: true },
+      { name: "Front left, white facing left", moves: "F", fromSolved: true, crossCase: true },
+      { name: "Back right, white facing back", moves: "U' R' U", fromSolved: true, crossCase: true },
+      { name: "Back right, white facing right", moves: "R2 F' R2", fromSolved: true, crossCase: true },
+      { name: "Back left, white facing back", moves: "U L U'", fromSolved: true, crossCase: true },
+      { name: "Back left, white facing left", moves: "U2 B' U2", fromSolved: true, crossCase: true },
+      { name: "Top front, white facing front", moves: "U L U' F", fromSolved: true, crossCase: true },
+    ],
     tip: "The red and white edge belongs between the red and white centres.",
   },
   {
     id: "corners",
-    look: "Find a white corner in the top layer. It has white and two other colours.",
+    look: "Find a white corner. It has white and two other colours, and it can be in the top layer or in the wrong spot in the bottom layer.",
     hold: "Turn the top layer until the corner sits above the gap between its two other colours.",
     done: "The whole white layer is solved and the side colours match their centres.",
     diagrams: [{ title: "White corner on top", setup: "z2 U R U' R'", ring: ["t8", "f2", "r2"] }],
@@ -72,13 +102,14 @@ export const STEPS: BeginnerStep[] = [
     goal: "Fill the white layer with the four white corners.",
     body: [
       "Turn U until a white corner sits above its slot, between its two other colours.",
-      "Repeat the move until the corner drops in with white facing down. Doing it once lifts out a corner that sits in the wrong place.",
+      "Repeat the move until the corner drops in with white facing down.",
+      "If no white corner is in the top layer, or one sits in the white layer in the wrong place or twisted, hold it at the front right and run the move once. That lifts it to the top layer, and you can place it as above.",
     ],
     algs: [{ name: "Insert corner", moves: "R U R' U'", note: "Repeat 1 to 5 times" }],
   },
   {
     id: "middle",
-    look: "Look at the top layer for an edge with no yellow on it.",
+    look: "Look at the top layer for an edge with no yellow on it. If there is none, an edge may be stuck in the middle layer.",
     hold: "Turn the top layer until the edge's front colour matches the front centre.",
     done: "All four middle edges are in place and only the yellow layer is left.",
     diagrams: [{ title: "Edge without yellow", setup: "z2 F' U' F U R U R' U'", ring: ["t7", "f1"] }],
@@ -87,6 +118,7 @@ export const STEPS: BeginnerStep[] = [
     body: [
       "Find a top edge with no yellow. Turn U until its front colour matches the front centre.",
       "Use the first algorithm if the edge belongs on the right, and the second if it belongs on the left.",
+      "If an edge is already in the middle layer but in the wrong place or flipped, hold it at the front right and run the first algorithm once. That pushes it up to the top layer, and you can place it again.",
     ],
     algs: [
       { name: "Edge goes right", moves: "U R U' R' U' F' U F" },
@@ -114,7 +146,7 @@ export const STEPS: BeginnerStep[] = [
   {
     id: "yellow-edges",
     look: "Turn the top layer and see how many yellow edges match the centre below them.",
-    hold: "If two match side by side, put them at the back and right. If two are opposite, run the moves once and look again.",
+    hold: "If two match side by side, put them at the back and right. If two are opposite, or only one or none match, run the moves once and look again.",
     done: "All four yellow edges match their centres.",
     diagrams: [
       { title: "Two match", setup: "z2 U' R U2 R' U' R U' R'", ring: ["b1", "r1"], grey: true },
@@ -123,7 +155,7 @@ export const STEPS: BeginnerStep[] = [
     title: "Match the yellow edges",
     goal: "Match each yellow edge to the centre below it.",
     body: [
-      "Turn U until two edges match. If they sit side by side, hold them at the back and right. If they sit opposite, run the algorithm once and try again.",
+      "Turn U until two edges match. If they sit side by side, hold them at the back and right. If they sit opposite, or only one or none match, run the algorithm once from any side and try again.",
     ],
     algs: [{ name: "Swap edges", moves: "R U R' U R U2 R' U", note: "Repeat until all four match", keepsF2L: true }],
   },
