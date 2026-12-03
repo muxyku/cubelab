@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Top solvers and the methods they use · CubeLab</title>
+  <meta name="description" content="Which methods the world's fastest 3x3 solvers use (CFOP, ZB, Roux), with their live WCA world rankings and linked sources." />
+</head>
+<body>
+  <main>
+    <h1>Who solves with what?</h1>
+    <p class="muted" style="max-width: 66ch">Elite solvers and the methods they are reported to use, with their current official WCA world rank for 3x3. Ranks load live from the WCA and are cached for a day. Every method claim links to its source.</p>
+    <div class="row-wrap" style="margin: 16px 0" id="filters" role="group" aria-label="Filter by method"></div>
+    <p class="small muted" id="status" aria-live="polite"></p>
+    <div class="grid cols-3" id="cards"></div>
+    <section class="card" style="margin-top:28px">
+      <h2>About the data</h2>
+      <p class="small muted" style="margin:0 0 8px">The WCA publishes results, not methods, so method information is gathered from public sources (Wikipedia, the Speedsolving wiki and forum posts) and may lag behind what a solver uses today. Most world-class solvers use CFOP or a CFOP variant. Roux has strong users, mainly in one-handed solving. If you spot a mistake, check the linked source and the solver's own channels.</p>
+      <p class="small muted" style="margin:0">Ranks are the solver's best official single and average, ranked worldwide by the WCA. See the full tables at <a href="https://www.worldcubeassociation.org/results/rankings/333/average">worldcubeassociation.org</a>.</p>
+    </section>
+  </main>
+  <script type="module" src="/src/solvers.ts"></script>
+</body>
+</html>

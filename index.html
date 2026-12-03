@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CubeLab · Learn, drill and time the 3x3 Rubik's Cube</title>
+  <meta name="description" content="Beginner guide, a full 3D algorithm library (F2L, OLL, PLL), real WCA solver rankings, and a cube timer with official-style scrambles." />
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <span class="badge">Free · no sign-up · runs in your browser</span>
+        <h1 style="margin-top:12px">Learn it. Drill it. Time it.</h1>
+        <p class="lead">A clean home for 3x3 solvers: a seven-step beginner guide, every OLL and PLL on an interactive 3D cube, and a timer with proper random-state scrambles.</p>
+        <div class="actions">
+          <a class="btn primary" href="learn.html">Start learning</a>
+          <a class="btn" href="algs.html">Browse algorithms</a>
+          <a class="btn" href="timer.html">Open the timer</a>
+        </div>
+      </div>
+      <div class="player-box"><div class="player-host" id="hero-player"></div></div>
+    </section>
+
+    <h2>Where are you at?</h2>
+    <div class="grid cols-3" style="margin-bottom: 36px">
+      <a class="card level-card" href="learn.html">
+        <span class="badge">Beginner</span>
+        <div class="time" style="margin-top:8px">Over 1 minute</div>
+        <p class="muted">Solve layer by layer with seven short steps and four algorithms.</p>
+      </a>
+      <a class="card level-card" href="algs.html?set=twolook-oll">
+        <span class="badge">Intermediate</span>
+        <div class="time" style="margin-top:8px">20–60 seconds</div>
+        <p class="muted">Learn F2L, then 2-look OLL and PLL: 16 algorithms to get you under 30 seconds.</p>
+      </a>
+      <a class="card level-card" href="algs.html?set=oll">
+        <span class="badge">Advanced</span>
+        <div class="time" style="margin-top:8px">Under 20 seconds</div>
+        <p class="muted">Full OLL and PLL, plus a look at what the world's fastest solvers use.</p>
+      </a>
+    </div>
+
+    <h2>What's inside</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>🧊 3D algorithm library</h3><p class="muted">Pick a case, watch it solve, step through it at your own speed. Light 2D previews keep the page fast.</p></div>
+      <div class="card"><h3>🏆 Real solvers, real ranks</h3><p class="muted">See which world-class solvers use CFOP, ZB or Roux, with their current WCA world ranking.</p></div>
+      <div class="card"><h3>⏱ Timer and scrambles</h3><p class="muted">Official-style random-state scrambles, inspection, ao5/ao12/ao100, and your times saved only on your device.</p></div>
+    </div>
+  </main>
+  <script type="module" src="/src/index.ts"></script>
+</body>
+</html>

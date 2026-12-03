@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Learn to solve the 3x3 · CubeLab</title>
+  <meta name="description" content="A seven-step beginner guide to solving the 3x3 Rubik's Cube, with an interactive 3D cube for every algorithm." />
+</head>
+<body>
+  <main>
+    <h1>Solve the cube in seven steps</h1>
+    <p class="muted" style="max-width: 62ch">The layer-by-layer method: no theory, just seven short steps. Press <b>Show on cube</b> next to any algorithm to watch it on the 3D cube.</p>
+    <div class="two-col">
+      <div id="steps"></div>
+      <aside class="sticky" aria-label="3D cube">
+        <div class="player-box">
+          <div class="player-host" id="player-host"></div>
+        </div>
+        <p class="small muted" style="margin-top:8px" id="player-caption">Drag the cube to rotate it.</p>
+        <div class="actions" style="margin-top:6px"><button class="btn small" id="replay">↻ Replay</button></div>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/src/learn.ts"></script>
+</body>
+</html>

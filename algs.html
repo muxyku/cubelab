@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3x3 algorithms: F2L, OLL, PLL · CubeLab</title>
+  <meta name="description" content="Browse 3x3 Rubik's Cube algorithms with an interactive 3D cube: 2-look OLL/PLL, F2L, all 57 OLL and all 21 PLL cases." />
+</head>
+<body>
+  <main>
+    <h1>Algorithms</h1>
+    <p class="muted" style="max-width: 64ch">Pick a set, choose a case, and watch it solve on the 3D cube. Mark cases as learning or learned to track your progress. It is saved on your device.</p>
+    <div class="algs-layout">
+      <aside class="filters" id="filters" aria-label="Filters"></aside>
+      <section aria-label="Cases">
+        <div id="set-intro" class="muted" style="margin-bottom: 12px"></div>
+        <div class="case-grid" id="grid" role="listbox" aria-label="Algorithm cases"></div>
+      </section>
+      <aside class="detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </main>
+  <script type="module" src="/src/algs/browser.ts"></script>
+</body>
+</html>
