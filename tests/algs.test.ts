@@ -5,7 +5,18 @@ import { pll } from "../src/data/pll";
 import { f2l } from "../src/data/f2l";
 import { twoLookOll, twoLookPll } from "../src/data/twolook";
 import { SET_LIST } from "../src/data/index";
-import { apply, rotationOnly, unsolved, orbits, TOP_CORNERS, TOP_EDGES } from "./helpers";
+import { coll } from "../src/data/coll";
+import { zbll } from "../src/data/zbll";
+import {
+  apply,
+  keepsF2LAndEO,
+  lastLayerClass,
+  rotationOnly,
+  unsolved,
+  orbits,
+  TOP_CORNERS,
+  TOP_EDGES,
+} from "./helpers";
 
 const outsideTop = async (moves: string) => {
   const p = await apply(moves);
@@ -119,6 +130,8 @@ describe("derived sets and index", () => {
       f2l: f2l.cases.length,
       "twolook-oll": twoLookOll.cases.length,
       "twolook-pll": twoLookPll.cases.length,
+      coll: coll.cases.length,
+      zbll: zbll.cases.length,
     };
     for (const s of SET_LIST) expect(Number(s.count), s.id).toBe(real[s.id]);
   });
@@ -156,5 +169,36 @@ describe("F2L coverage", () => {
     }
     // 24 + 6 + 6 + 6 arrangements, minus the solved pair
     expect(classes.size).toBe(41);
+  });
+});
+
+describe("COLL and ZBLL", () => {
+  for (const [name, set, cornersOnly] of [
+    ["COLL", coll, true],
+    ["ZBLL", zbll, false],
+  ] as const) {
+    it(`${name}: every algorithm keeps the first two layers and the edge orientation`, async () => {
+      for (const c of set.cases) {
+        expect(keepsF2LAndEO(await apply(c.algs[0].moves)), c.name).toBe(true);
+      }
+    });
+    it(`${name}: no two cases are the same, even with a different turn of the top layer`, async () => {
+      const seen = new Map<string, string>();
+      for (const c of set.cases) {
+        const key = await lastLayerClass(c.algs[0].moves, cornersOnly);
+        expect(seen.get(key), `${c.name} duplicates ${seen.get(key)}`).toBeUndefined();
+        seen.set(key, c.name);
+      }
+      expect(seen.size).toBe(set.cases.length);
+    });
+  }
+  it("a turn of the top layer does not change the case", async () => {
+    const a = await lastLayerClass("R U R' U R U2 R'", false);
+    expect(await lastLayerClass("U R U R' U R U2 R'", false)).toBe(a);
+    expect(await lastLayerClass("R U R' U R U2 R' U'", false)).toBe(a);
+  });
+  it("has 40 COLL cases and no duplicated ids", () => {
+    expect(coll.cases).toHaveLength(40);
+    expect(new Set(zbll.cases.map((c) => c.id)).size).toBe(zbll.cases.length);
   });
 });

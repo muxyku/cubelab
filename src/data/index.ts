@@ -14,12 +14,16 @@ export const SET_LIST: SetMeta[] = [
   { id: "f2l", label: "F2L", method: "CFOP", level: "Intermediate", count: "41" },
   { id: "oll", label: "Full OLL", method: "CFOP", level: "Advanced", count: "57" },
   { id: "pll", label: "Full PLL", method: "CFOP", level: "Advanced", count: "21" },
+  { id: "coll", label: "COLL", method: "CFOP", level: "Advanced", count: "40" },
+  { id: "zbll", label: "ZBLL", method: "CFOP", level: "Advanced", count: "472" },
 ];
 
 const loaders: Record<string, () => Promise<AlgSet>> = {
   oll: () => import("./oll").then((m) => m.oll),
   pll: () => import("./pll").then((m) => m.pll),
   f2l: () => import("./f2l").then((m) => m.f2l),
+  coll: () => import("./coll").then((m) => m.coll),
+  zbll: () => import("./zbll").then((m) => m.zbll),
   "twolook-oll": () => import("./twolook").then((m) => m.twoLookOll),
   "twolook-pll": () => import("./twolook").then((m) => m.twoLookPll),
 };

@@ -4,11 +4,11 @@ CubeLab is a free 3x3 Rubik's Cube site. It has a step-by-step beginner guide, a
 
 ## What's in it
 
-| Page       | What it does                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Learn      | Seven beginner steps. Each step shows a picture of what to look for, the same state on the 3D cube, and the moves to run.                                           |
-| Algorithms | 2-look OLL and PLL, all 41 F2L cases, all 57 OLL cases and all 21 PLL cases. Pick a case to see it on the cube, replay the moves, copy them and mark your progress. |
-| Timer      | WCA-style inspection, ao5, ao12 and ao100, +2 and DNF, practice scrambles for OLL and PLL, JSON and CSV export and import.                                          |
+| Page       | What it does                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Learn      | Seven beginner steps. Each step shows a picture of what to look for, the same state on the 3D cube, and the moves to run.                                                                          |
+| Algorithms | 2-look OLL and PLL, all 41 F2L cases, all 57 OLL cases, all 21 PLL cases, 40 COLL cases and 472 ZBLL cases. Pick a case to see it on the cube, replay the moves, copy them and mark your progress. |
+| Timer      | WCA-style inspection, ao5, ao12 and ao100, +2 and DNF, practice scrambles for OLL and PLL, JSON and CSV export and import.                                                                         |
 
 Each algorithm page lists solvers who use that stage, with their current WCA world rank.
 
@@ -22,6 +22,7 @@ Each algorithm page lists solvers who use that stage, with their current WCA wor
 
 - OLL and PLL tests confirm that each algorithm keeps the first two layers intact and that no two cases are the same.
 - F2L has 41 cases, one for each distinct arrangement of a corner and its edge, up to turns of the top layer. A test confirms that all 41 are covered and that each algorithm solves exactly one slot. Some F2L algorithms were found by a search over R, U and F turns, then verified the same way.
+- COLL and ZBLL algorithms come from an existing community list. Each one is checked to keep the first two layers and the edge orientation, and no two cases are the same.
 - The beginner algorithms are checked to leave the solved layers untouched.
 
 **Pictures come from the cube state.** The case thumbnails and the Learn diagrams are SVG drawn from a virtual cube, so they load instantly and always match the 3D cube. Only the large cube uses WebGL, and there is one per page.
@@ -31,28 +32,6 @@ Each algorithm page lists solvers who use that stage, with their current WCA wor
 **WCA data.** Solver ranks come from the official WCA API and are cached for 24 hours. A dated snapshot is shown if the request fails. Each solver entry in `src/data/solvers.ts` has a WCA ID and a source for the method claim, because the WCA does not record which method a competitor uses.
 
 **Design.** Light theme by default, with a dark theme you can switch to. System fonts, one accent colour, and the cube's own colours as the only decoration. Colour letters can be turned on in the footer.
-
-## Run it
-
-```
-npm install
-npm run dev           # http://localhost:5173
-npm run build         # static site in dist/
-npm run preview       # serve the built site at http://localhost:4173
-```
-
-Node 20 or newer is required.
-
-## Checks
-
-```
-npm test              # algorithms, timer maths and data
-npm run lint
-npm run typecheck
-npm run format:check  # npm run format to fix
-```
-
-CI runs all of these on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Project layout
 
@@ -72,6 +51,8 @@ To add or change an algorithm, edit the file in `src/data/`. The tests fail if t
 Thanks to the [cubing.js](https://github.com/cubing/cubing.js) team, led by Lucas Garron, for the 3D cube, the scramblers and the cube maths that this site is built on.
 
 Thanks to the [World Cube Association](https://www.worldcubeassociation.org) for the public results API behind the solver ranks.
+
+Thanks to [moishy-cubing](https://github.com/moishy-r/moishy-cubing) by Moshe Rosenberg (MIT) for the COLL and ZBLL algorithm lists, which it collected from [SpeedCubeDB](https://speedcubedb.com).
 
 Thanks to the cubing community for the algorithm knowledge collected over decades, in particular [Speedsolving.com](https://www.speedsolving.com/wiki/index.php/Main_Page), [SpeedCubeDB](https://speedcubedb.com), [AlgDB](https://algdb.net), [J Perm](https://jperm.net) and the official [Rubik's beginner guide](https://www.rubiks.com). Algorithms are sequences of moves, and the lists here were checked on a virtual cube before they went in. Visit those sites for alternative algorithms and for solvers' own guides.
 
