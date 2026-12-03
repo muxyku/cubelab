@@ -9,6 +9,7 @@ import { coll } from "../src/data/coll";
 import { zbll } from "../src/data/zbll";
 import {
   apply,
+  centresHome,
   keepsF2LAndEO,
   lastLayerClass,
   rotationOnly,
@@ -192,6 +193,20 @@ describe("COLL and ZBLL", () => {
       expect(seen.size).toBe(set.cases.length);
     });
   }
+  it("each case sits in the right group for its corner orientation", async () => {
+    const oriented: Record<string, number> = { Sune: 1, "Anti Sune": 1, H: 0, Pi: 0, U: 2, T: 2, L: 2 };
+    for (const [name, set] of [
+      ["COLL", coll],
+      ["ZBLL", zbll],
+    ] as const) {
+      for (const c of set.cases) {
+        const q = centresHome(await apply(c.algs[0].moves));
+        const o = orbits(q!).CORNERS.orientation.slice(0, 4);
+        const count = o.filter((v) => v === 0).length;
+        expect(count, `${name} ${c.name} (${c.group})`).toBe(oriented[c.group]);
+      }
+    }
+  });
   it("a turn of the top layer does not change the case", async () => {
     const a = await lastLayerClass("R U R' U R U2 R'", false);
     expect(await lastLayerClass("U R U R' U R U2 R'", false)).toBe(a);
