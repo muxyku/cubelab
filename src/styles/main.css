@@ -186,7 +186,10 @@ nav {
 }
 nav a {
   color: var(--muted);
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -721,12 +724,14 @@ details.help p {
 /* algorithms */
 .toolbar {
   display: grid;
-  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: center;
   margin-bottom: 20px;
 }
 .filter-row {
   display: grid;
-  grid-template-columns: 1fr 170px 170px;
+  grid-template-columns: minmax(0, 1fr) 160px 160px;
   gap: 8px;
 }
 .count {
@@ -780,8 +785,20 @@ details.help p {
   transform: scale(0.97);
 }
 .case[aria-pressed="true"] {
-  outline: 2px solid var(--accent-fill);
+  outline: 3px solid var(--accent-fill);
   outline-offset: 0;
+  background: color-mix(in srgb, var(--accent-fill) 9%, var(--surface));
+}
+.case .thumb:empty {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--fill) 25%, var(--surface) 50%, var(--fill) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 .case .thumb {
   width: 100%;
@@ -844,15 +861,13 @@ details.help p {
   gap: 12px;
 }
 .focus-title {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  gap: 2px;
 }
 .alg-box .moves {
   font-size: clamp(1.25rem, 2.2vw, 1.625rem);
   line-height: 1.5;
-  word-spacing: 0.25em;
+  word-spacing: 0.12em;
   font-weight: 600;
 }
 .alg-actions {
@@ -1032,6 +1047,36 @@ details.help p {
   flex-wrap: wrap;
   align-items: center;
 }
+.settings summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  cursor: pointer;
+  font-size: 0.875rem;
+  list-style: none;
+}
+.player-host {
+  position: relative;
+}
+.player-placeholder.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: var(--surface);
+  z-index: 1;
+}
+@media (pointer: coarse) {
+  nav a,
+  .seg button,
+  .btn.small,
+  .settings summary {
+    min-height: 44px;
+  }
+}
 details.more summary {
   cursor: pointer;
   color: var(--accent);
@@ -1081,6 +1126,9 @@ dialog input[type="text"] {
   }
 }
 @media (max-width: 1000px) {
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
   .algs-layout {
     grid-template-columns: 1fr;
   }

@@ -1,5 +1,3 @@
-import "./styles/main.css";
-
 const NAV: [string, string, string][] = [
   ["learn", "learn.html", "Learn"],
   ["algs", "algs.html", "Algorithms"],
@@ -53,6 +51,16 @@ export function initChrome(active: string) {
   footer.innerHTML = `
     <p>Ranks from the <a href="https://www.worldcubeassociation.org/results/rankings/333/average">World Cube Association</a>. Cube and scrambles by <a href="https://js.cubing.net/cubing/">cubing.js</a>.</p>
     <p>More algorithms on the <a href="https://www.speedsolving.com/wiki/index.php/AlgDatabase">Speedsolving wiki</a>.</p>`;
+  const letters = document.createElement("button");
+  letters.className = "btn quiet small";
+  const on = localStorage.getItem("cubelab-letters") === "1";
+  letters.textContent = on ? "Hide colour letters" : "Show colour letters";
+  letters.setAttribute("aria-pressed", String(on));
+  letters.addEventListener("click", () => {
+    localStorage.setItem("cubelab-letters", on ? "0" : "1");
+    location.reload();
+  });
+  footer.append(letters);
   document.body.append(footer);
 }
 

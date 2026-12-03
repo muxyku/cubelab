@@ -127,7 +127,18 @@ function ensurePlayer() {
     tempo,
   }).then((p) => {
     player = p;
-    $("#big-player").replaceChildren(p);
+    const host = $("#big-player");
+    host.replaceChildren(p);
+    // Keep a loading cover over the cube until its first frame is ready, so the panel is never blank.
+    const cover = document.createElement("div");
+    cover.innerHTML = placeholderHTML("Loading cube");
+    const overlay = cover.firstElementChild!;
+    overlay.classList.add("overlay");
+    host.append(overlay);
+    const drawn = p.experimentalCurrentThreeJSPuzzleObject?.() ?? Promise.resolve();
+    void Promise.race([drawn, new Promise((r) => setTimeout(r, 8000))])
+      .catch(() => undefined)
+      .then(() => overlay.remove());
     return p;
   });
   return playerPromise;

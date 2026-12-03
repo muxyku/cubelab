@@ -235,7 +235,8 @@ window.addEventListener("pointerup", () => {
 /* ---------- stats and list ---------- */
 function renderAll() {
   const list = solves();
-  const row = (k: string, v: string) => `<div><span>${k}</span><span>${v}</span></div>`;
+  const row = (k: string, v: string) =>
+    `<div><span>${k}</span><span${v === "n/a" ? ' class="muted"' : ""}>${v === "n/a" ? "-" : v}</span></div>`;
   $("#stats").innerHTML = [
     row("Best", formatMs(bestSingle(list))),
     row("Mean", formatMs(sessionMean(list))),

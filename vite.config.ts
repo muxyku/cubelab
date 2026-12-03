@@ -5,6 +5,9 @@ export default defineConfig({
   base: "./",
   build: {
     target: "es2022",
+    // The modulePreload polyfill touches `document` at load time, which breaks cubing's scramble Web Worker.
+    modulePreload: false,
+    cssCodeSplit: false,
     rollupOptions: {
       input: {
         index: resolve(import.meta.dirname, "index.html"),

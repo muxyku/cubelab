@@ -1,4 +1,5 @@
-import { initChrome, $, esc, FACE } from "./main";
+import { initChrome, $, esc } from "./main";
+import { topSVG } from "./cube/svg";
 import { mountWhenVisible } from "./cube/player";
 import { NOTATION, STEPS } from "./data/beginner";
 import type { Diagram } from "./data/beginner";
@@ -26,8 +27,6 @@ const intro: Screen = {
     <p class="small muted" id="notation-text" style="margin:0">Tap a move to see what it does.</p>`,
 };
 
-const COLOUR: Record<string, string> = { W: FACE[0], Y: FACE[1], R: FACE[2], O: FACE[3], G: FACE[4], B: FACE[5] };
-
 /** Top-down picture of the cube: the top face plus the first row of each side. */
 function diagram(d: Diagram, i: number): string {
   return `<button class="diagram" data-setup="${esc(d.setup)}" data-d="${i}" aria-label="Show ${esc(d.title)} on the cube"><span class="pic" data-pic></span><span class="cap">${esc(d.title)}</span></button>`;
@@ -35,25 +34,7 @@ function diagram(d: Diagram, i: number): string {
 
 /** Fills the top-down picture from the real cube state, so it always matches the 3D cube. */
 function drawDiagram(host: HTMLElement, v: TopView, d: Diagram) {
-  const rings = new Set(d.ring ?? []);
-  const cell = (ch: string, key: string, x: number, y: number, w: number, h: number, corner: boolean) => {
-    const c = d.grey && corner ? "#c7c7cc" : (COLOUR[ch] ?? "#c7c7cc");
-    const ring = rings.has(key);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" stroke="${ring ? "var(--accent-fill)" : "rgba(0,0,0,.4)"}" stroke-width="${ring ? 3 : 1}"/>`;
-  };
-  const step = 22;
-  let out = "";
-  for (let i = 0; i < 9; i++) {
-    out += cell(v.top[i], "t" + i, 14 + (i % 3) * step, 14 + Math.floor(i / 3) * step, 20, 20, i % 2 === 0 && i !== 4);
-  }
-  for (let i = 0; i < 3; i++) {
-    const corner = i !== 1;
-    out += cell(v.b[i], "b" + i, 14 + i * step, 1, 20, 9, corner);
-    out += cell(v.f[i], "f" + i, 14 + i * step, 84, 20, 9, corner);
-    out += cell(v.l[i], "l" + i, 1, 14 + i * step, 9, 20, corner);
-    out += cell(v.r[i], "r" + i, 88, 14 + i * step, 9, 20, corner);
-  }
-  host.innerHTML = `<svg viewBox="0 0 98 98" aria-hidden="true">${out}</svg>`;
+  host.innerHTML = topSVG(v, { grey: d.grey, rings: d.ring });
 }
 
 const steps: Screen[] = STEPS.map((s, i) => ({

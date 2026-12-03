@@ -1,24 +1,34 @@
-import { isoView } from "./state";
+import { isoView, topView } from "./state";
 
-const COLOUR: Record<string, string> = {
-  W: "#ffffff",
-  Y: "#ffd500",
-  R: "#c41e3a",
-  O: "#ff5800",
-  G: "#009b48",
-  B: "#0051ba",
-};
+import { COLOUR, letterInk, lettersOn, topSVG } from "./svg";
+import type { KPuzzle } from "cubing/kpuzzle";
+
+let kpuzzle: Promise<KPuzzle> | null = null;
+async function puzzleAndAlg() {
+  const [{ Alg }, { cube3x3x3 }] = await Promise.all([import("cubing/alg"), import("cubing/puzzles")]);
+  return { Alg, kp: await (kpuzzle ??= cube3x3x3.kpuzzle()) };
+}
+
+/** Last-layer case seen from above with yellow on top, as plain SVG. */
+export async function topThumb(alg: string): Promise<string> {
+  const { Alg, kp } = await puzzleAndAlg();
+  return topSVG(topView(kp.defaultPattern().applyAlg(new Alg(`${alg} z2`).invert())));
+}
 
 /** A large three-face picture of a case with yellow on top, drawn as plain SVG (no WebGL). */
 export async function isoThumb(alg: string): Promise<string> {
-  const [{ Alg }, { cube3x3x3 }] = await Promise.all([import("cubing/alg"), import("cubing/puzzles")]);
-  const kp = await cube3x3x3.kpuzzle();
+  const { Alg, kp } = await puzzleAndAlg();
   const v = isoView(kp.defaultPattern().applyAlg(new Alg(`${alg} z2`).invert()));
   const u = 22;
   const face = (letters: string, matrix: string) => {
     let cells = "";
     for (let i = 0; i < 9; i++) {
-      cells += `<rect x="${i % 3}" y="${Math.floor(i / 3)}" width="1" height="1" fill="${COLOUR[letters[i]]}"/>`;
+      const x = i % 3;
+      const y = Math.floor(i / 3);
+      cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="${COLOUR[letters[i]]}"/>`;
+      if (lettersOn()) {
+        cells += `<text x="${x + 0.5}" y="${y + 0.5}" text-anchor="middle" dominant-baseline="central" font-size="0.55" font-weight="700" stroke="none" fill="${letterInk(letters[i])}">${letters[i]}</text>`;
+      }
     }
     return `<g transform="${matrix}" stroke="#1d1d1f" stroke-width="0.07" stroke-linejoin="round">${cells}</g>`;
   };

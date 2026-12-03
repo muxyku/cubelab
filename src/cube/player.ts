@@ -78,11 +78,11 @@ export function mountWhenVisible(
 }
 
 /**
- * Thumbnails use the 2D SVG views: no WebGL, and only created once scrolled into view.
+ * Thumbnails are plain SVG drawn from the cube state: no WebGL, and only created once scrolled into view.
  */
 let thumbObserver: IntersectionObserver | null = null;
 const thumbJobs = new WeakMap<Element, () => void>();
-export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "net" | "iso") {
+export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "iso") {
   if (!thumbObserver) {
     thumbObserver = new IntersectionObserver(
       (entries) => {
@@ -97,20 +97,8 @@ export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "net" | "
     );
   }
   thumbJobs.set(host, async () => {
-    if (view === "iso") {
-      const { isoThumb } = await import("./iso");
-      host.innerHTML = await isoThumb(alg);
-      return;
-    }
-    const p = await createPlayer({
-      alg: yellowTop(alg),
-      anchor: "end",
-      visualization: view === "LL" ? "experimental-2D-LL" : "2D",
-      stickering: "full",
-      controls: false,
-    });
-    host.innerHTML = "";
-    host.append(p);
+    const m = await import("./iso");
+    host.innerHTML = view === "iso" ? await m.isoThumb(alg) : await m.topThumb(alg);
   });
   thumbObserver.observe(host);
 }

@@ -13,6 +13,7 @@
         document.documentElement.dataset.theme = "light";
       }
     </script>
+    <link rel="stylesheet" href="/src/styles/main.css" />
     <title>Cube timer and scrambler | CubeLab</title>
     <meta
       name="description"
@@ -40,8 +41,8 @@
           <div class="scramble" id="scramble" aria-live="polite">Generating scramble</div>
           <p class="small muted" id="practice-hint" style="text-align: center; min-height: 1.5em"></p>
           <div class="scramble-tools">
-            <button class="btn quiet small" id="new-scramble">New scramble</button>
-            <button class="btn quiet small" id="toggle-preview" aria-pressed="false">Show preview</button>
+            <button class="btn small" id="new-scramble">New scramble</button>
+            <button class="btn small" id="toggle-preview" aria-pressed="false">Show preview</button>
             <button class="btn quiet small" id="reveal" hidden>Reveal case</button>
           </div>
           <div id="preview-wrap" hidden style="width: 180px; margin: 0 auto 12px">
