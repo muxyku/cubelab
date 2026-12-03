@@ -13,7 +13,7 @@ const TTL = 24 * 60 * 60 * 1000;
 const key = (id: string) => `cubelab:wca:${id}`;
 
 export function formatTime(sec: number | null): string {
-  if (sec == null) return "—";
+  if (sec == null) return "n/a";
   if (sec >= 60) {
     const m = Math.floor(sec / 60);
     return `${m}:${(sec - m * 60).toFixed(2).padStart(5, "0")}`;
@@ -21,8 +21,13 @@ export function formatTime(sec: number | null): string {
   return sec.toFixed(2);
 }
 
-interface WcaRecord { best: number; world_rank: number | null }
-interface WcaPerson { personal_records?: Record<string, { single?: WcaRecord; average?: WcaRecord }> }
+interface WcaRecord {
+  best: number;
+  world_rank: number | null;
+}
+interface WcaPerson {
+  personal_records?: Record<string, { single?: WcaRecord; average?: WcaRecord }>;
+}
 
 async function fromApi(id: string): Promise<Records> {
   const ctrl = new AbortController();
@@ -53,13 +58,26 @@ export async function getRecords(s: SolverEntry): Promise<Records> {
       const c = JSON.parse(raw) as { ts: number; data: Records };
       if (Date.now() - c.ts < TTL) return { ...c.data, source: "cache" };
     }
-  } catch { /* ignore corrupt cache */ }
+  } catch {
+    /* ignore corrupt cache */
+  }
   try {
     const data = await fromApi(s.wcaId);
-    try { localStorage.setItem(key(s.wcaId), JSON.stringify({ ts: Date.now(), data })); } catch { /* storage full or blocked */ }
+    try {
+      localStorage.setItem(key(s.wcaId), JSON.stringify({ ts: Date.now(), data }));
+    } catch {
+      /* storage full or blocked */
+    }
     return data;
   } catch {
     const n = s.snapshot;
-    return { single: n.single, singleRank: n.singleRank, average: n.average, averageRank: n.averageRank, source: "snapshot", asOf: n.asOf };
+    return {
+      single: n.single,
+      singleRank: n.singleRank,
+      average: n.average,
+      averageRank: n.averageRank,
+      source: "snapshot",
+      asOf: n.asOf,
+    };
   }
 }

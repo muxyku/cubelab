@@ -1,24 +1,55 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3x3 algorithms: F2L, OLL, PLL · CubeLab</title>
-  <meta name="description" content="Browse 3x3 Rubik's Cube algorithms with an interactive 3D cube: 2-look OLL/PLL, F2L, all 57 OLL and all 21 PLL cases." />
-</head>
-<body>
-  <main>
-    <h1>Algorithms</h1>
-    <p class="muted" style="max-width: 64ch">Pick a set, choose a case, and watch it solve on the 3D cube. Mark cases as learning or learned to track your progress. It is saved on your device.</p>
-    <div class="algs-layout">
-      <aside class="filters" id="filters" aria-label="Filters"></aside>
-      <section aria-label="Cases">
-        <div id="set-intro" class="muted" style="margin-bottom: 12px"></div>
-        <div class="case-grid" id="grid" role="listbox" aria-label="Algorithm cases"></div>
-      </section>
-      <aside class="detail" id="detail" aria-live="polite"></aside>
-    </div>
-  </main>
-  <script type="module" src="/src/algs/browser.ts"></script>
-</body>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("cubelab-theme") || "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <title>3x3 algorithms: F2L, OLL and PLL | CubeLab</title>
+    <meta
+      name="description"
+      content="Browse 3x3 Rubik's Cube algorithms on an interactive 3D cube: 2-look OLL and PLL, F2L, all 57 OLL and all 21 PLL cases."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="3x3 algorithms: F2L, OLL and PLL | CubeLab" />
+    <meta
+      property="og:description"
+      content="Browse 3x3 Rubik's Cube algorithms on an interactive 3D cube: 2-look OLL and PLL, F2L, all 57 OLL and all 21 PLL cases."
+    />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <main>
+      <h1 class="page-title">Algorithms</h1>
+      <div class="toolbar">
+        <div class="seg scroll" id="sets" role="group" aria-label="Algorithm set"></div>
+        <div class="filter-row">
+          <input type="search" id="q" placeholder="Search" aria-label="Search cases" />
+          <select id="group" aria-label="Filter by shape"></select>
+          <select id="status" aria-label="Filter by progress">
+            <option value="all">All progress</option>
+            <option value="new">New</option>
+            <option value="learning">Learning</option>
+            <option value="learned">Learned</option>
+          </select>
+        </div>
+      </div>
+      <div class="algs-layout">
+        <section aria-label="Cases">
+          <p class="count" id="count" aria-live="polite"></p>
+          <div id="cases"></div>
+        </section>
+        <aside class="detail" id="detail" aria-label="Selected case"></aside>
+      </div>
+    </main>
+    <script type="module" src="/src/algs/browser.ts"></script>
+  </body>
 </html>

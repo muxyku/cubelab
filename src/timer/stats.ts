@@ -13,7 +13,7 @@ export interface Solve {
 export const effective = (s: Solve): number => (s.penalty === "DNF" ? Infinity : s.ms + (s.penalty === 2 ? 2000 : 0));
 
 export function formatMs(ms: number | null, penalty: Penalty = 0): string {
-  if (ms === null) return "—";
+  if (ms === null) return "n/a";
   if (!Number.isFinite(ms) || penalty === "DNF") return "DNF";
   const total = Math.round(ms / 10) / 100; // seconds, 2 dp
   const m = Math.floor(total / 60);

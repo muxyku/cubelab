@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { bestAo, bestSingle, currentAo, effective, formatMs, sessionMean, trimmedMean, type Solve } from "../src/timer/stats";
+import {
+  bestAo,
+  bestSingle,
+  currentAo,
+  effective,
+  formatMs,
+  sessionMean,
+  trimmedMean,
+  type Solve,
+} from "../src/timer/stats";
 
-const mk = (ms: number, penalty: Solve["penalty"] = 0): Solve => ({ id: Math.random(), ms, penalty, scramble: "", ts: 0 });
+const mk = (ms: number, penalty: Solve["penalty"] = 0): Solve => ({
+  id: Math.random(),
+  ms,
+  penalty,
+  scramble: "",
+  ts: 0,
+});
 
 describe("stats", () => {
   it("applies +2 and DNF", () => {
@@ -42,6 +57,6 @@ describe("stats", () => {
     expect(formatMs(65430)).toBe("1:05.43");
     expect(formatMs(9000, 2)).toBe("9.00+");
     expect(formatMs(9000, "DNF")).toBe("DNF");
-    expect(formatMs(null)).toBe("—");
+    expect(formatMs(null)).toBe("n/a");
   });
 });

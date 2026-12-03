@@ -93,7 +93,10 @@ describe("F2L", () => {
       const lowerEdges = unsolved(p, ref, "EDGES").filter((i) => i >= 4);
       expect(dCorners.length, c.name).toBeLessThanOrEqual(1);
       expect(lowerEdges.length, c.name).toBeLessThanOrEqual(1);
-      expect(lowerEdges.filter((i) => i < 8), c.name).toEqual([]);
+      expect(
+        lowerEdges.filter((i) => i < 8),
+        c.name,
+      ).toEqual([]);
       expect(unsolved(p, ref, "CENTERS"), c.name).toEqual([]);
       const inv = await apply(new Alg(m).invert().toString());
       const key = JSON.stringify(orbits(inv));

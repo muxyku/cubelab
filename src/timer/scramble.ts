@@ -1,13 +1,16 @@
 // cubing/scramble and cubing/search run their heavy work in a Web Worker and are only imported on demand.
 export type Mode = "333" | "oll" | "pll";
 
-export interface Scramble { text: string; hint?: string }
+export interface Scramble {
+  text: string;
+  hint?: string;
+}
 
 const FACES = ["U", "D", "L", "R", "F", "B"];
 const MODS = ["", "'", "2"];
 
 /** Last-resort scramble if the worker cannot start (e.g. very old browser). Not random-state. */
-function fallbackScramble(): string {
+export function fallbackScramble(): string {
   const out: { face: number; text: string }[] = [];
   while (out.length < 22) {
     const face = Math.floor(Math.random() * 6);
@@ -27,9 +30,9 @@ async function randomState333(): Promise<string> {
 }
 
 /** cubing writes half turns as R2’; scrambles conventionally use R2. */
-const tidy = (alg: string) => alg.replace(/2'/g, "2");
+export const tidy = (alg: string) => alg.replace(/2'/g, "2");
 
-const pickRandom = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
+const pickRandom = <T>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
 
 async function lastLayerCase(kind: "oll" | "pll"): Promise<Scramble> {
   const { Alg } = await import("cubing/alg");
@@ -43,7 +46,10 @@ async function lastLayerCase(kind: "oll" | "pll"): Promise<Scramble> {
     return { text: tidy(`${new Alg(moves).invert().toString()} ${auf}`.trim()), hint };
   }
   // Algorithms with cube rotations: let the solver find a rotation-free setup for the same state.
-  const [{ experimentalSolve3x3x3IgnoringCenters }, { cube3x3x3 }] = await Promise.all([import("cubing/search"), import("cubing/puzzles")]);
+  const [{ experimentalSolve3x3x3IgnoringCenters }, { cube3x3x3 }] = await Promise.all([
+    import("cubing/search"),
+    import("cubing/puzzles"),
+  ]);
   const kp = await cube3x3x3.kpuzzle();
   let pattern = kp.defaultPattern().applyAlg(new Alg(moves).invert());
   if (auf) pattern = pattern.applyAlg(new Alg(auf));

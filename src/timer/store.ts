@@ -1,7 +1,10 @@
 import { get, set } from "idb-keyval";
 import type { Solve } from "./stats";
 
-export interface Session { id: string; name: string }
+export interface Session {
+  id: string;
+  name: string;
+}
 export interface DB {
   v: 1;
   sessions: Session[];
@@ -22,7 +25,9 @@ export async function loadDB(): Promise<DB> {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) return JSON.parse(raw) as DB;
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
   return fresh();
 }
@@ -31,7 +36,11 @@ export async function saveDB(db: DB): Promise<void> {
   try {
     await set(KEY, db);
   } catch {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* storage unavailable */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    } catch {
+      /* storage unavailable */
+    }
   }
 }
 
@@ -43,7 +52,9 @@ export function exportCSV(db: DB): string {
   const rows = ["session,time_ms,penalty,scramble,timestamp"];
   for (const s of db.sessions) {
     for (const x of db.solves[s.id] ?? []) {
-      rows.push([JSON.stringify(s.name), x.ms, x.penalty, JSON.stringify(x.scramble), new Date(x.ts).toISOString()].join(","));
+      rows.push(
+        [JSON.stringify(s.name), x.ms, x.penalty, JSON.stringify(x.scramble), new Date(x.ts).toISOString()].join(","),
+      );
     }
   }
   return rows.join("\n");

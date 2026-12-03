@@ -1,69 +1,111 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cube timer and scrambler · CubeLab</title>
-  <meta name="description" content="A free speedcubing timer with WCA-style random-state scrambles, inspection, ao5/ao12/ao100 and OLL/PLL practice scrambles. Your times stay on your device." />
-</head>
-<body>
-  <main>
-    <div class="timer-layout">
-      <section aria-label="Timer">
-        <div class="row-wrap" style="justify-content:center;margin-bottom:12px">
-          <label class="sr-only" for="mode">Scramble type</label>
-          <select id="mode" style="max-width:260px">
-            <option value="333">3x3 · random-state scramble</option>
-            <option value="oll">Practice · OLL (57 cases)</option>
-            <option value="pll">Practice · PLL (21 cases)</option>
-          </select>
-          <button class="btn small" id="new-scramble">New scramble</button>
-          <button class="btn small" id="toggle-preview" aria-pressed="false">Show preview</button>
-        </div>
-        <div class="scramble" id="scramble" aria-live="polite">Generating scramble…</div>
-        <p class="small muted" id="practice-hint" style="text-align:center;min-height:1.4em"></p>
-        <div id="preview-wrap" hidden style="width:200px;margin:0 auto 12px"><div class="player-host" id="preview"></div></div>
-        <div class="timer-face" id="face" tabindex="0" role="button" aria-label="Timer. Hold space or press and hold to get ready, release to start, press again to stop.">
-          <div class="time" id="time">0.00</div>
-          <div class="hint" id="hint">Hold space (or touch and hold) until it turns green</div>
-        </div>
-        <div class="penalty-row" id="penalties" hidden>
-          <button class="btn small" data-pen="2">+2</button>
-          <button class="btn small" data-pen="DNF">DNF</button>
-          <button class="btn small" data-pen="0">OK</button>
-          <button class="btn small" id="del-last">Delete</button>
-          <button class="btn small" id="reveal" hidden>Reveal case</button>
-        </div>
-        <div class="opt-row">
-          <label><input type="checkbox" id="opt-inspect" /> 15s inspection</label>
-          <label><input type="checkbox" id="opt-voice" /> Voice warnings (8s, 12s)</label>
-          <label><input type="checkbox" id="opt-hide" /> Hide time while solving</label>
-        </div>
-      </section>
-      <aside style="display:grid;gap:14px">
-        <div class="card">
-          <div class="row-wrap" style="margin-bottom:10px">
-            <select id="session" aria-label="Session" style="flex:1"></select>
-            <button class="btn small" id="new-session">New</button>
-            <button class="btn small" id="del-session">Delete</button>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem("cubelab-theme") || "light";
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <title>Cube timer and scrambler | CubeLab</title>
+    <meta
+      name="description"
+      content="A free speedcubing timer with random-state scrambles, inspection, ao5, ao12 and ao100, and OLL and PLL practice. Times stay on your device."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cube timer and scrambler | CubeLab" />
+    <meta
+      property="og:description"
+      content="A free speedcubing timer with random-state scrambles, inspection, ao5, ao12 and ao100, and OLL and PLL practice. Times stay on your device."
+    />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <main>
+      <div class="timer-layout">
+        <section aria-label="Timer">
+          <div class="timer-top">
+            <div class="seg" id="mode" role="group" aria-label="Scramble type">
+              <button data-mode="333" aria-pressed="true">3x3</button>
+              <button data-mode="oll" aria-pressed="false">OLL practice</button>
+              <button data-mode="pll" aria-pressed="false">PLL practice</button>
+            </div>
           </div>
-          <div class="stats-grid" id="stats"></div>
-        </div>
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">Times</h3><span class="small muted" id="count"></span></div>
-          <div class="times-list" id="times"></div>
-          <div class="row-wrap" style="margin-top:10px">
-            <button class="btn small" id="export-json">Export JSON</button>
-            <button class="btn small" id="export-csv">Export CSV</button>
-            <label class="btn small" for="import-file" style="margin:0">Import</label>
-            <input type="file" id="import-file" accept="application/json" hidden />
-            <button class="btn small" id="clear">Clear session</button>
+          <div class="scramble" id="scramble" aria-live="polite">Generating scramble</div>
+          <p class="small muted" id="practice-hint" style="text-align: center; min-height: 1.5em"></p>
+          <div class="scramble-tools">
+            <button class="btn quiet small" id="new-scramble">New scramble</button>
+            <button class="btn quiet small" id="toggle-preview" aria-pressed="false">Show preview</button>
+            <button class="btn quiet small" id="reveal" hidden>Reveal case</button>
           </div>
-          <p class="small muted" style="margin:8px 0 0">Saved only in this browser. Export a backup before clearing site data.</p>
-        </div>
-      </aside>
-    </div>
-  </main>
-  <script type="module" src="/src/timer/timer.ts"></script>
-</body>
+          <div id="preview-wrap" hidden style="width: 180px; margin: 0 auto 12px">
+            <div class="player-host" id="preview"></div>
+          </div>
+          <div
+            class="timer-face"
+            id="face"
+            tabindex="0"
+            role="button"
+            aria-label="Timer. Hold space, or press and hold, until green. Release to start. Press again to stop."
+          >
+            <div class="time" id="time">0.00</div>
+            <div class="hint" id="hint">Hold space until it turns green</div>
+          </div>
+          <div class="penalty-row" id="penalties" hidden>
+            <button class="btn small" data-pen="2">+2</button>
+            <button class="btn small" data-pen="DNF">DNF</button>
+            <button class="btn small" data-pen="0">OK</button>
+            <button class="btn small danger" id="del-last">Delete</button>
+          </div>
+          <details class="settings">
+            <summary>Timer options</summary>
+            <div class="opts">
+              <label class="switch"><input type="checkbox" id="opt-inspect" /> 15 second inspection</label>
+              <label class="switch"><input type="checkbox" id="opt-voice" /> Spoken warnings at 8 and 12 seconds</label>
+              <label class="switch"><input type="checkbox" id="opt-hide" /> Hide time while solving</label>
+            </div>
+          </details>
+        </section>
+        <aside class="panel">
+          <div class="card">
+            <div class="row" style="margin-bottom: 12px">
+              <select id="session" aria-label="Session" style="flex: 1"></select>
+              <button class="btn small" id="new-session">New</button>
+            </div>
+            <div class="kv" id="stats"></div>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content: space-between; margin-bottom: 4px">
+              <h3>Times</h3>
+              <span class="small muted" id="count"></span>
+            </div>
+            <div class="times-list" id="times"></div>
+            <details class="more" style="margin-top: 12px">
+              <summary>Data</summary>
+              <div class="row" style="margin-top: 10px">
+                <button class="btn small" id="export-json">Export JSON</button>
+                <button class="btn small" id="export-csv">Export CSV</button>
+                <label class="btn small" for="import-file">Import</label>
+                <input type="file" id="import-file" accept="application/json" hidden />
+              </div>
+              <div class="row" style="margin-top: 8px">
+                <button class="btn small danger" id="clear">Clear session</button>
+                <button class="btn small danger" id="del-session">Delete session</button>
+              </div>
+              <p class="small muted" style="margin: 10px 0 0">
+                Times stay in this browser. Export a backup before clearing site data.
+              </p>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="/src/timer/timer.ts"></script>
+  </body>
 </html>

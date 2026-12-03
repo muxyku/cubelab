@@ -11,7 +11,6 @@ export default defineConfig({
         learn: resolve(import.meta.dirname, "learn.html"),
         algs: resolve(import.meta.dirname, "algs.html"),
         timer: resolve(import.meta.dirname, "timer.html"),
-        solvers: resolve(import.meta.dirname, "solvers.html"),
       },
     },
   },
