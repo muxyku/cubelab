@@ -245,6 +245,15 @@ function renderAll() {
     row("ao12", formatMs(currentAo(list, 12))),
     row("ao100", formatMs(currentAo(list, 100))),
   ].join("");
+  $("#face-stats").innerHTML = [
+    ["ao5", currentAo(list, 5)],
+    ["ao12", currentAo(list, 12)],
+  ]
+    .map(
+      ([k, v]) =>
+        `<span>${k} <b>${formatMs(v as number | null) === "n/a" ? "-" : formatMs(v as number | null)}</b></span>`,
+    )
+    .join("");
   $("#count").textContent = `${list.length} ${list.length === 1 ? "solve" : "solves"}`;
   $("#times").innerHTML = list.length
     ? [...list]
@@ -260,6 +269,22 @@ function renderAll() {
     .map((s) => `<option value="${s.id}" ${s.id === db.active ? "selected" : ""}>${esc(s.name)}</option>`)
     .join("");
 }
+
+/* ---------- full screen ---------- */
+const area = $("#timer-area");
+const fsBtn = $("#fs");
+const fsSupported = Boolean(document.fullscreenEnabled);
+fsBtn.hidden = !fsSupported;
+const syncFs = () => {
+  const on = document.fullscreenElement === area;
+  fsBtn.textContent = on ? "Exit full screen" : "Full screen";
+  fsBtn.setAttribute("aria-pressed", String(on));
+};
+fsBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void area.requestFullscreen().catch(() => undefined);
+});
+document.addEventListener("fullscreenchange", syncFs);
 
 /* ---------- controls ---------- */
 modeEl.addEventListener("click", (e) => {

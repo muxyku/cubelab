@@ -34,6 +34,16 @@ const STAGE_KEY: Record<string, string> = {
   "twolook-pll": "PLL",
 };
 
+const HINTS: Record<string, string> = {
+  "twolook-oll": "Start here if you are over 30 seconds. Seven algorithms cover every last-layer orientation.",
+  "twolook-pll": "Learn this after 2-look OLL. Six algorithms cover every permutation.",
+  f2l: "Pair a corner with its edge and insert both. Learn these after the cross.",
+  oll: "Orients the whole last layer in one algorithm. Learn 2-look OLL first.",
+  pll: "Permutes the last layer in one algorithm. Learn 2-look PLL first.",
+  coll: "Solves corners while keeping edges oriented. Needs full OLL and PLL first.",
+  zbll: "Solves the whole last layer in one algorithm. Needs COLL first.",
+};
+
 let current: AlgSet | null = null;
 let selected: AlgCase | null = null;
 let player: TwistyPlayer | null = null;
@@ -47,6 +57,7 @@ const setsEl = $("#sets");
 const casesEl = $("#cases");
 const detailEl = $("#detail");
 const countEl = $("#count");
+const hintEl = $("#hint");
 const groupSel = $<HTMLSelectElement>("#group");
 const statusSel = $<HTMLSelectElement>("#status");
 const searchEl = $<HTMLInputElement>("#q");
@@ -62,7 +73,7 @@ function renderGroups() {
   groupSel.innerHTML = groups
     .map(
       (g) =>
-        `<option value="${esc(g)}" ${g === group ? "selected" : ""}>${g === "All" ? "All shapes" : esc(g)}</option>`,
+        `<option value="${esc(g)}" ${g === group ? "selected" : ""}>${g === "All" ? "All groups" : esc(g)}</option>`,
     )
     .join("");
   groupSel.hidden = groups.length < 3;
@@ -84,7 +95,10 @@ function visible(): AlgCase[] {
 function renderGrid() {
   if (!current) return;
   const cases = visible();
-  countEl.textContent = `${cases.length} ${cases.length === 1 ? "case" : "cases"}`;
+  const done = current.cases.filter((c) => progress[c.id] === "learned").length;
+  const going = current.cases.filter((c) => progress[c.id] === "learning").length;
+  countEl.textContent = `${cases.length} ${cases.length === 1 ? "case" : "cases"} · ${done} of ${current.cases.length} learned${going ? `, ${going} learning` : ""}`;
+  hintEl.textContent = HINTS[current.id] ?? "";
   if (!cases.length) {
     casesEl.innerHTML = `<div class="empty">No cases match your filters.</div>`;
     return;
@@ -171,7 +185,13 @@ function renderDetail() {
   const users = SOLVERS.filter((s) => s.uses.includes(STAGE_KEY[current!.id]));
   detailEl.classList.add("open");
   $("#detail-head").innerHTML = `
-    <div class="focus-title"><h2>${esc(c.name)}</h2><span class="small muted">${esc(c.group)}</span></div>
+    <div class="focus-top">
+      <div class="focus-title"><h2>${esc(c.name)}</h2><span class="small muted">${esc(c.group)}</span></div>
+      <div class="stepper" role="group" aria-label="Change case">
+        <button class="btn small" id="prev" aria-label="Previous case" title="Previous (left arrow)">&larr;</button>
+        <button class="btn small" id="next" aria-label="Next case" title="Next (right arrow)">&rarr;</button>
+      </div>
+    </div>
     <button class="alg-box" id="alg" title="Replay"><span class="moves">${esc(c.algs[0].moves)}</span></button>`;
   body.innerHTML = `
     <div class="card">
@@ -219,7 +239,15 @@ function renderDetail() {
   }
 }
 
-function select(id: string | null) {
+function step(dir: 1 | -1) {
+  const ids = [...casesEl.querySelectorAll<HTMLElement>(".case")].map((el) => el.dataset.id!);
+  if (!ids.length) return;
+  const i = selected ? ids.indexOf(selected.id) : -1;
+  const next = ids[(i + dir + ids.length) % ids.length];
+  select(next, true);
+}
+
+function select(id: string | null, scroll = false) {
   selected = id && current ? (current.cases.find((c) => c.id === id) ?? null) : null;
   for (const el of casesEl.querySelectorAll<HTMLElement>(".case")) {
     el.setAttribute("aria-pressed", String(el.dataset.id === selected?.id));
@@ -229,6 +257,13 @@ function select(id: string | null) {
   else url.searchParams.delete("case");
   history.replaceState(null, "", url);
   renderDetail();
+  if (scroll && selected) {
+    const el = casesEl.querySelector<HTMLElement>(`.case[data-id="${selected.id}"]`);
+    el?.scrollIntoView({
+      block: "nearest",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }
 }
 
 async function chooseSet(id: string, caseId?: string | null) {
@@ -251,7 +286,7 @@ async function chooseSet(id: string, caseId?: string | null) {
   renderSets();
   renderGroups();
   renderGrid();
-  select(caseId && current.cases.some((c) => c.id === caseId) ? caseId : null);
+  select(caseId && current.cases.some((c) => c.id === caseId) ? caseId : null, true);
 }
 
 /* ---------- events ---------- */
@@ -281,6 +316,8 @@ casesEl.addEventListener("click", (e) => {
 detailEl.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;
   if (t.closest("#close")) return select(null);
+  if (t.closest("#prev")) return step(-1);
+  if (t.closest("#next")) return step(1);
   if (t.closest("#alg") && player && selected) {
     setPlayerAlg(player, selected.algs[0].moves);
     return void player.play();
@@ -314,6 +351,15 @@ detailEl.addEventListener("click", (e) => {
       b.setAttribute("aria-pressed", String((progress[selected.id] ?? "new") === b.dataset.mark));
     }
   }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!selected || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+  else return;
+  e.preventDefault();
 });
 
 const params = new URLSearchParams(location.search);

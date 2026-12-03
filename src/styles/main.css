@@ -743,6 +743,24 @@ details.help p {
   grid-template-columns: minmax(0, 1fr) 160px 160px;
   gap: 8px;
 }
+.hint {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+}
+.hint:empty {
+  display: none;
+}
+.focus-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.stepper {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
 .count {
   color: var(--muted);
   font-size: 0.875rem;
@@ -795,6 +813,7 @@ details.help p {
 }
 .case[aria-pressed="true"] {
   outline: 3px solid var(--accent-fill);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-fill) 30%, transparent);
   outline-offset: 0;
   background: color-mix(in srgb, var(--accent-fill) 9%, var(--surface));
 }
@@ -949,7 +968,11 @@ details.help p {
 }
 .timer-face {
   text-align: center;
-  padding: 48px 12px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(300px, 46vh, 480px);
+  padding: 32px 12px;
   border-radius: var(--radius);
   background: var(--surface);
   user-select: none;
@@ -959,7 +982,7 @@ details.help p {
 }
 .timer-face .time {
   font-family: var(--font-display);
-  font-size: clamp(4rem, 14vw, 8rem);
+  font-size: clamp(5.5rem, 17vw, 12rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
@@ -969,6 +992,45 @@ details.help p {
   color: var(--muted);
   margin-top: 12px;
   font-size: 0.9375rem;
+}
+.face-stats {
+  display: none;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 20px;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  color: var(--muted);
+}
+.face-stats b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#timer-area:fullscreen {
+  background: var(--bg);
+  padding: 24px clamp(16px, 4vw, 56px);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+#timer-area:fullscreen .scramble {
+  font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+}
+#timer-area:fullscreen .timer-face {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+}
+#timer-area:fullscreen .timer-face .time {
+  font-size: min(32vw, 42vh);
+}
+#timer-area:fullscreen .face-stats {
+  display: flex;
+}
+#timer-area:fullscreen .settings,
+#timer-area:fullscreen #preview-wrap,
+#timer-area:fullscreen #practice-hint:empty {
+  display: none;
 }
 .timer-face.holding .time {
   color: var(--danger);

@@ -34,7 +34,7 @@
         <div class="seg scroll" id="sets" role="group" aria-label="Algorithm set"></div>
         <div class="filter-row">
           <input type="search" id="q" placeholder="Search" aria-label="Search cases" />
-          <select id="group" aria-label="Filter by shape"></select>
+          <select id="group" aria-label="Filter by group"></select>
           <select id="status" aria-label="Filter by progress">
             <option value="all">All progress</option>
             <option value="new">New</option>
@@ -45,6 +45,7 @@
       </div>
       <div class="algs-layout">
         <section aria-label="Cases">
+          <p class="hint" id="hint"></p>
           <p class="count" id="count" aria-live="polite"></p>
           <div id="cases"></div>
         </section>

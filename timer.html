@@ -30,7 +30,7 @@
   <body>
     <main>
       <div class="timer-layout">
-        <section aria-label="Timer">
+        <section aria-label="Timer" id="timer-area">
           <div class="timer-top">
             <div class="seg" id="mode" role="group" aria-label="Scramble type">
               <button data-mode="333" aria-pressed="true">3x3</button>
@@ -44,6 +44,7 @@
             <button class="btn small" id="new-scramble">New scramble</button>
             <button class="btn small" id="toggle-preview" aria-pressed="false">Show preview</button>
             <button class="btn quiet small" id="reveal" hidden>Reveal case</button>
+            <button class="btn small" id="fs" aria-pressed="false">Full screen</button>
           </div>
           <div id="preview-wrap" hidden style="width: 180px; margin: 0 auto 12px">
             <div class="player-host" id="preview"></div>
@@ -57,6 +58,7 @@
           >
             <div class="time" id="time">0.00</div>
             <div class="hint" id="hint">Hold space until it turns green</div>
+            <div class="face-stats" id="face-stats" aria-hidden="true"></div>
           </div>
           <div class="penalty-row" id="penalties" hidden>
             <button class="btn small" data-pen="2">+2</button>
