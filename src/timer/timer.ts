@@ -34,7 +34,7 @@ let holdFrom: State = "idle";
 let inspectStart = 0;
 let inspectTimer = 0;
 let inspectPenalty: Penalty = 0;
-let preview: TwistyPlayer | null = null;
+let previewPromise: Promise<TwistyPlayer> | null = null;
 let previewOn = false;
 let ignoreRelease = false; // swallow the release that belongs to the press that stopped the timer
 
@@ -74,14 +74,13 @@ async function showNextScramble(fresh = false) {
 async function updatePreview() {
   if (!previewOn) return;
   const host = $("#preview");
-  if (!preview) {
-    const { createPlayer } = await import("../cube/player");
-    preview = await createPlayer({ alg: "", anchor: "start", visualization: "2D" });
-    host.innerHTML = "";
-    host.append(preview);
-  }
-  preview.experimentalSetupAlg = scramble.text;
-  preview.jumpToStart();
+  previewPromise ??= import("../cube/player").then(({ createPlayer }) =>
+    createPlayer({ alg: "", anchor: "start", visualization: "2D" }),
+  );
+  const p = await previewPromise;
+  if (!host.contains(p)) host.replaceChildren(p);
+  p.experimentalSetupAlg = scramble.text;
+  p.jumpToStart();
 }
 
 /* ---------- display ---------- */

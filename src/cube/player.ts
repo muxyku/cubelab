@@ -30,10 +30,15 @@ export async function createPlayer(opts: PlayerOptions = {}): Promise<TwistyPlay
   return p;
 }
 
-export function setPlayerAlg(p: TwistyPlayer, alg: string, stickering?: string) {
-  p.alg = alg;
+/**
+ * Shows cases with yellow on top, the usual way to learn OLL, PLL and F2L. Rotating first and then
+ * turning is the same as turning the alg's inverse after a z2, so the case is built on the yellow face.
+ */
+export const yellowTop = (alg: string) => `${alg.trim()} z2`.trim();
+
+export function setPlayerAlg(p: TwistyPlayer, alg: string, yellow = true) {
+  p.alg = yellow ? yellowTop(alg) : alg;
   p.experimentalSetupAnchor = "end";
-  if (stickering) p.experimentalStickering = stickering as never;
   p.jumpToStart();
 }
 
@@ -77,7 +82,7 @@ export function mountWhenVisible(
  */
 let thumbObserver: IntersectionObserver | null = null;
 const thumbJobs = new WeakMap<Element, () => void>();
-export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "net", stickering: string) {
+export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "net" | "iso") {
   if (!thumbObserver) {
     thumbObserver = new IntersectionObserver(
       (entries) => {
@@ -92,11 +97,16 @@ export function lazyThumb(host: HTMLElement, alg: string, view: "LL" | "net", st
     );
   }
   thumbJobs.set(host, async () => {
+    if (view === "iso") {
+      const { isoThumb } = await import("./iso");
+      host.innerHTML = await isoThumb(alg);
+      return;
+    }
     const p = await createPlayer({
-      alg,
+      alg: yellowTop(alg),
       anchor: "end",
       visualization: view === "LL" ? "experimental-2D-LL" : "2D",
-      stickering,
+      stickering: "full",
       controls: false,
     });
     host.innerHTML = "";

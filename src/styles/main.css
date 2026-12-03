@@ -66,9 +66,9 @@ a:hover {
 main {
   flex: 1;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 32px 32px 80px;
 }
 h1,
 h2,
@@ -148,7 +148,7 @@ p {
   border-bottom: 1px solid var(--line);
 }
 .site-header .inner {
-  max-width: 1080px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 24px;
   height: 52px;
@@ -412,6 +412,7 @@ input::placeholder {
 .player-host {
   width: 100%;
   aspect-ratio: 1 / 1;
+  max-height: min(52vh, 420px);
   display: grid;
   place-items: center;
 }
@@ -460,26 +461,82 @@ input::placeholder {
 .section-title {
   margin: 8px 0 20px;
 }
-.levels {
+.path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
 }
-.levels > div {
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
+.path li {
+  position: relative;
 }
-.levels h3 {
+.path li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  left: 64px;
+  right: -16px;
+  height: 2px;
+  background: var(--line);
+}
+.path a {
+  display: block;
+  position: relative;
+  padding: 24px 24px 24px;
+  margin-right: 16px;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.path a:hover {
+  background: var(--surface);
+}
+.path .node {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+.path h3 {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 4px 0;
 }
+.path .go {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent);
+}
+.path a:hover .go::after {
+  content: " \2192";
+}
+@media (max-width: 820px) {
+  .path {
+    grid-template-columns: 1fr;
+  }
+  .path li::before {
+    display: none;
+  }
+  .path a {
+    margin-right: 0;
+  }
+}
 .hero-cube {
   aspect-ratio: 1 / 1;
   width: 100%;
-  max-width: 460px;
+  max-width: 560px;
   justify-self: center;
   display: grid;
   place-items: center;
@@ -492,8 +549,8 @@ input::placeholder {
 /* learn */
 .two-col {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 36%, 440px);
+  gap: 28px;
   align-items: start;
 }
 .sticky {
@@ -521,6 +578,54 @@ input::placeholder {
   font-size: 1rem;
   font-weight: 700;
   flex: none;
+}
+.diagrams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+.diagram {
+  border: 2px solid transparent;
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  padding: 10px 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+}
+.diagram[aria-pressed="true"] {
+  border-color: var(--accent-fill);
+}
+.diagram svg {
+  width: 112px;
+  height: auto;
+  display: block;
+}
+.diagram .pic {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+.diagram .cap {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.guide {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+.guide dt {
+  font-weight: 600;
+  color: var(--accent);
+}
+.guide dd {
+  margin: 0;
 }
 .alg-row {
   display: flex;
@@ -584,7 +689,12 @@ input::placeholder {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 8px;
+  padding: 12px 0;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  z-index: 5;
 }
 .wizard-nav .btn {
   min-width: 112px;
@@ -649,6 +759,9 @@ details.help p {
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 10px;
 }
+.case-grid.large {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
 .case {
   width: 100%;
   border: 0;
@@ -675,6 +788,10 @@ details.help p {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+}
+.case .thumb svg {
+  width: 100%;
+  height: 100%;
 }
 .case .thumb twisty-player {
   width: 100%;
@@ -721,6 +838,22 @@ details.help p {
   text-align: left;
   border: 0;
   width: 100%;
+}
+.focus {
+  display: grid;
+  gap: 12px;
+}
+.focus-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.alg-box .moves {
+  font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+  line-height: 1.5;
+  word-spacing: 0.25em;
+  font-weight: 600;
 }
 .alg-actions {
   display: flex;

@@ -103,7 +103,7 @@ describe("F2L", () => {
       expect(seen.get(key), `${c.name} duplicates ${seen.get(key)}`).toBeUndefined();
       seen.set(key, c.name);
     }
-    expect(f2l.cases.length).toBe(39);
+    expect(f2l.cases.length).toBe(41);
   });
 });
 
@@ -134,5 +134,27 @@ describe("beginner method", () => {
       expect(r.badCorners, a.name).toEqual([]);
       expect(r.badEdges, a.name).toEqual([]);
     }
+  });
+});
+
+describe("F2L coverage", () => {
+  it("covers every distinct pair arrangement once, up to turns of the top layer", async () => {
+    const classes = new Set<string>();
+    for (const c of f2l.cases) {
+      const tail = c.algs[0].moves
+        .split(/\s+/)
+        .filter((m) => !/^[xyz]/.test(m))
+        .join(" ");
+      const o = orbits(await apply(new Alg(tail).invert().toString()));
+      const j = o.CORNERS.pieces.indexOf(4);
+      const k = o.EDGES.pieces.indexOf(8);
+      const co = o.CORNERS.orientation[j];
+      const eo = o.EDGES.orientation[k];
+      // Both in the top layer: only the offset between them matters. Otherwise the top piece can be turned anywhere.
+      const kind = j < 4 ? (k < 4 ? `top-top d${(k - j + 8) % 4}` : "top-slot") : k < 4 ? "slot-top" : "slot-slot";
+      classes.add(`${kind} c${co} e${eo}`);
+    }
+    // 24 + 6 + 6 + 6 arrangements, minus the solved pair
+    expect(classes.size).toBe(41);
   });
 });

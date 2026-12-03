@@ -18,8 +18,8 @@ idle(async () => {
   const replay = () => {
     if (document.hidden) return;
     p.jumpToStart();
-    p.play();
+    setTimeout(() => p.play(), 2000); // show the case still first
   };
   setTimeout(replay, 600);
-  setInterval(replay, 5000);
+  setInterval(replay, 7000);
 });

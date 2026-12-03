@@ -11,7 +11,7 @@ export interface SetMeta {
 export const SET_LIST: SetMeta[] = [
   { id: "twolook-oll", label: "2-look OLL", method: "CFOP", level: "Intermediate", count: "10" },
   { id: "twolook-pll", label: "2-look PLL", method: "CFOP", level: "Intermediate", count: "6" },
-  { id: "f2l", label: "F2L", method: "CFOP", level: "Intermediate", count: "39" },
+  { id: "f2l", label: "F2L", method: "CFOP", level: "Intermediate", count: "41" },
   { id: "oll", label: "Full OLL", method: "CFOP", level: "Advanced", count: "57" },
   { id: "pll", label: "Full PLL", method: "CFOP", level: "Advanced", count: "21" },
 ];

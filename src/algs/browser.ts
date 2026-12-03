@@ -96,7 +96,7 @@ function renderGrid() {
     .map(
       ([g, list]) => `<section class="group">
       ${showHeadings ? `<h3>${esc(g)}</h3>` : ""}
-      <ul class="case-grid">${list
+      <ul class="case-grid${current!.view === "iso" ? " large" : ""}">${list
         .map((c) => {
           const p = progress[c.id];
           const label = shortLabel(current!.id, c, current!.cases.indexOf(c));
@@ -109,44 +109,62 @@ function renderGrid() {
     .join("");
   for (const el of casesEl.querySelectorAll<HTMLElement>("[data-thumb]")) {
     const c = current.cases.find((x) => x.id === el.dataset.thumb)!;
-    lazyThumb(el, c.algs[0].moves, current.view, current.stickering);
+    lazyThumb(el, c.algs[0].moves, current.view);
   }
 }
 
 /* ---------- detail ---------- */
-async function ensurePlayer(host: HTMLElement) {
-  if (player) {
-    host.append(player);
-    return player;
-  }
-  host.innerHTML = placeholderHTML("Loading cube");
-  player = await createPlayer({ alg: "", anchor: "end", controls: true, visualization: view3D ? "3D" : "2D", tempo });
-  host.innerHTML = "";
-  host.append(player);
-  return player;
+const PREVIEW_MS = 2200;
+let playTimer: ReturnType<typeof setTimeout> | undefined;
+let playerPromise: Promise<TwistyPlayer> | null = null;
+/** The player is mounted exactly once and never moved: re-attaching a twisty-player duplicates its controls. */
+function ensurePlayer() {
+  playerPromise ??= createPlayer({
+    alg: "",
+    anchor: "end",
+    controls: true,
+    visualization: view3D ? "3D" : "2D",
+    tempo,
+  }).then((p) => {
+    player = p;
+    $("#big-player").replaceChildren(p);
+    return p;
+  });
+  return playerPromise;
+}
+
+function buildShell() {
+  detailEl.innerHTML = `
+    <button class="btn small sheet-close" id="close">Done</button>
+    <div class="card focus" id="detail-head"></div>
+    <div class="player-box">
+      <button class="btn small view-toggle" id="vt">${view3D ? "Show 2D" : "Show 3D"}</button>
+      <div class="player-host" id="big-player">${placeholderHTML("Loading cube")}</div>
+    </div>
+    <div id="detail-body"></div>`;
 }
 
 function renderDetail() {
+  if (!detailEl.querySelector("#detail-body")) buildShell();
+  const body = $("#detail-body");
+  const shown = Boolean(selected && current);
+  for (const el of detailEl.querySelectorAll<HTMLElement>(".sheet-close, .player-box, #detail-head"))
+    el.hidden = !shown;
   if (!selected || !current) {
     detailEl.classList.remove("open");
-    detailEl.innerHTML = `<div class="empty">Select a case to see it on the cube.</div>`;
+    body.innerHTML = `<div class="empty">Select a case to see it on the cube.</div>`;
     return;
   }
   const c = selected;
   const st = progress[c.id];
   const users = SOLVERS.filter((s) => s.uses.includes(STAGE_KEY[current!.id]));
   detailEl.classList.add("open");
-  detailEl.innerHTML = `
-    <button class="btn small sheet-close" id="close">Done</button>
-    <div class="player-box">
-      <button class="btn small view-toggle" id="vt">${view3D ? "Show 2D" : "Show 3D"}</button>
-      <div class="player-host" id="big-player"></div>
-    </div>
+  $("#detail-head").innerHTML = `
+    <div class="focus-title"><h2>${esc(c.name)}</h2><span class="small muted">${esc(c.group)}</span></div>
+    <button class="alg-box" id="alg" title="Replay"><span class="moves">${esc(c.algs[0].moves)}</span></button>`;
+  body.innerHTML = `
     <div class="card">
-      <h2>${esc(c.name)}</h2>
-      <p class="small muted" style="margin: 2px 0 14px">${esc(c.group)}</p>
-      <button class="alg-box" id="alg" title="Replay"><span class="moves">${esc(c.algs[0].moves)}</span></button>
-      <div class="alg-actions">
+      <div class="alg-actions" style="margin-top: 0">
         <button class="btn small" id="copy">Copy</button>
         <button class="btn small" id="speed">${tempo}x speed</button>
       </div>
@@ -172,11 +190,13 @@ function renderDetail() {
           .join("")}</div></div>`
         : ""
     }`;
-  void ensurePlayer($("#big-player")).then((p) => {
+  void ensurePlayer().then((p) => {
     p.visualization = view3D ? "3D" : "2D";
     p.tempoScale = tempo;
-    setPlayerAlg(p, c.algs[0].moves, current!.view === "LL" ? current!.stickering : "full");
-    p.play();
+    setPlayerAlg(p, c.algs[0].moves);
+    // Hold the case still for a moment so it can be seen from this angle before the moves start.
+    clearTimeout(playTimer);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) playTimer = setTimeout(() => p.play(), PREVIEW_MS);
   });
   for (const row of detailEl.querySelectorAll<HTMLElement>("[data-wca]")) {
     const s = SOLVERS.find((x) => x.wcaId === row.dataset.wca)!;

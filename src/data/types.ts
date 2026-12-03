@@ -11,7 +11,7 @@ export interface AlgCase {
   note?: string;
 }
 
-export type CaseView = "LL" | "net"; // how thumbnails are drawn
+export type CaseView = "LL" | "net" | "iso"; // how thumbnails are drawn
 
 export interface AlgSet {
   id: string;

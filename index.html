@@ -42,27 +42,36 @@
         <div class="hero-cube" id="hero-player" aria-label="Animated 3D cube"></div>
       </section>
 
-      <h2 class="section-title">Choose your level</h2>
-      <div class="levels">
-        <div>
-          <span class="eyebrow">Beginner</span>
-          <h3>Over 1 minute</h3>
-          <p class="muted">Seven steps and four algorithms.</p>
-          <a href="learn.html">Start the guide</a>
-        </div>
-        <div>
-          <span class="eyebrow">Intermediate</span>
-          <h3>20 to 60 seconds</h3>
-          <p class="muted">F2L, 2-look OLL and 2-look PLL.</p>
-          <a href="algs.html?set=twolook-oll">Learn 2-look OLL</a>
-        </div>
-        <div>
-          <span class="eyebrow">Advanced</span>
-          <h3>Under 20 seconds</h3>
-          <p class="muted">All 57 OLL and 21 PLL cases.</p>
-          <a href="algs.html?set=oll">Open full OLL</a>
-        </div>
-      </div>
+      <h2 class="section-title">Where are you now?</h2>
+      <ol class="path">
+        <li>
+          <a href="learn.html">
+            <span class="node" aria-hidden="true">1</span>
+            <span class="eyebrow">Beginner</span>
+            <h3>Over 1 minute</h3>
+            <p class="muted">Seven steps and four algorithms.</p>
+            <span class="go">Start the guide</span>
+          </a>
+        </li>
+        <li>
+          <a href="algs.html?set=twolook-oll">
+            <span class="node" aria-hidden="true">2</span>
+            <span class="eyebrow">Intermediate</span>
+            <h3>20 to 60 seconds</h3>
+            <p class="muted">F2L, 2-look OLL and 2-look PLL.</p>
+            <span class="go">Learn 2-look OLL</span>
+          </a>
+        </li>
+        <li>
+          <a href="algs.html?set=oll">
+            <span class="node" aria-hidden="true">3</span>
+            <span class="eyebrow">Advanced</span>
+            <h3>Under 20 seconds</h3>
+            <p class="muted">All 57 OLL and 21 PLL cases.</p>
+            <span class="go">Open full OLL</span>
+          </a>
+        </li>
+      </ol>
     </main>
     <script type="module" src="/src/index.ts"></script>
   </body>

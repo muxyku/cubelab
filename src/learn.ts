@@ -1,6 +1,9 @@
-import { initChrome, $, esc } from "./main";
-import { mountWhenVisible, setPlayerAlg } from "./cube/player";
+import { initChrome, $, esc, FACE } from "./main";
+import { mountWhenVisible } from "./cube/player";
 import { NOTATION, STEPS } from "./data/beginner";
+import type { Diagram } from "./data/beginner";
+import { topView } from "./cube/state";
+import type { TopView } from "./cube/state";
 import type { TwistyPlayer } from "cubing/twisty";
 
 initChrome("learn");
@@ -11,6 +14,7 @@ interface Screen {
   html: string;
   /** Algorithm loaded on the cube when this screen opens. */
   alg?: string;
+  diagrams?: Diagram[];
 }
 
 const intro: Screen = {
@@ -22,22 +26,64 @@ const intro: Screen = {
     <p class="small muted" id="notation-text" style="margin:0">Tap a move to see what it does.</p>`,
 };
 
+const COLOUR: Record<string, string> = { W: FACE[0], Y: FACE[1], R: FACE[2], O: FACE[3], G: FACE[4], B: FACE[5] };
+
+/** Top-down picture of the cube: the top face plus the first row of each side. */
+function diagram(d: Diagram, i: number): string {
+  return `<button class="diagram" data-setup="${esc(d.setup)}" data-d="${i}" aria-label="Show ${esc(d.title)} on the cube"><span class="pic" data-pic></span><span class="cap">${esc(d.title)}</span></button>`;
+}
+
+/** Fills the top-down picture from the real cube state, so it always matches the 3D cube. */
+function drawDiagram(host: HTMLElement, v: TopView, d: Diagram) {
+  const rings = new Set(d.ring ?? []);
+  const cell = (ch: string, key: string, x: number, y: number, w: number, h: number, corner: boolean) => {
+    const c = d.grey && corner ? "#c7c7cc" : (COLOUR[ch] ?? "#c7c7cc");
+    const ring = rings.has(key);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" stroke="${ring ? "var(--accent-fill)" : "rgba(0,0,0,.4)"}" stroke-width="${ring ? 3 : 1}"/>`;
+  };
+  const step = 22;
+  let out = "";
+  for (let i = 0; i < 9; i++) {
+    out += cell(v.top[i], "t" + i, 14 + (i % 3) * step, 14 + Math.floor(i / 3) * step, 20, 20, i % 2 === 0 && i !== 4);
+  }
+  for (let i = 0; i < 3; i++) {
+    const corner = i !== 1;
+    out += cell(v.b[i], "b" + i, 14 + i * step, 1, 20, 9, corner);
+    out += cell(v.f[i], "f" + i, 14 + i * step, 84, 20, 9, corner);
+    out += cell(v.l[i], "l" + i, 1, 14 + i * step, 9, 20, corner);
+    out += cell(v.r[i], "r" + i, 88, 14 + i * step, 9, 20, corner);
+  }
+  host.innerHTML = `<svg viewBox="0 0 98 98" aria-hidden="true">${out}</svg>`;
+}
+
 const steps: Screen[] = STEPS.map((s, i) => ({
   title: s.title,
   label: `Step ${i + 1} of ${STEPS.length}`,
   alg: s.algs[0]?.moves,
+  diagrams: s.diagrams,
   html: `<h2><span class="num">${i + 1}</span>${esc(s.title)}</h2>
     <p>${esc(s.goal)}</p>
-    ${s.algs
-      .map(
-        (a) => `<div class="alg-row">
+    <div class="diagrams">${s.diagrams.map((d, n) => diagram(d, n)).join("")}</div>
+    <dl class="guide">
+      <dt>Look for</dt><dd>${esc(s.look)}</dd>
+      <dt>Hold</dt><dd>${esc(s.hold)}</dd>
+      <dt>Done when</dt><dd>${esc(s.done)}</dd>
+    </dl>
+    ${
+      s.algs.length
+        ? `<p class="eyebrow" style="margin: 20px 0 0">Moves</p>` +
+          s.algs
+            .map(
+              (a) => `<div class="alg-row">
           <span class="label">${esc(a.name)}</span>
           <span class="moves">${esc(a.moves)}</span>
           <button class="btn small" data-alg="${esc(a.moves)}" data-name="${esc(a.name)}">Show on cube</button>
           ${a.note ? `<span class="small muted">${esc(a.note)}</span>` : ""}
         </div>`,
-      )
-      .join("")}
+            )
+            .join("")
+        : ""
+    }
     ${s.tip ? `<p class="callout">${esc(s.tip)}</p>` : ""}
     <details class="help"><summary>More help</summary>${s.body.map((b) => `<p class="muted">${esc(b)}</p>`).join("")}</details>`,
 }));
@@ -61,21 +107,51 @@ let index = 0;
 let player: TwistyPlayer | null = null;
 let lastAlg = "";
 let lastAnchor: "start" | "end" = "end";
+let lastSetup = "";
 
 const ready = mountWhenVisible($("#player-host"), { alg: "R U R' U'", anchor: "end", controls: true }, (p) => {
   player = p;
 });
 
-function load(alg: string, anchor: "start" | "end", label: string, play: boolean) {
+function load(alg: string, anchor: "start" | "end", label: string, play: boolean, setup = "") {
   lastAlg = alg;
   lastAnchor = anchor;
+  lastSetup = setup;
   caption.textContent = label;
   void ready.then((p) => {
-    setPlayerAlg(p, alg);
+    p.alg = alg;
+    p.experimentalSetupAlg = setup;
     p.experimentalSetupAnchor = anchor;
     p.jumpToStart();
     if (play) p.play();
   });
+}
+
+let pending = 0;
+/** Draws each picture from the real cube state and shows the first one on the 3D cube. */
+async function drawDiagrams(s: Screen) {
+  const token = ++pending;
+  const ds = s.diagrams ?? [];
+  if (!ds.length) return;
+  const [{ Alg }, { cube3x3x3 }] = await Promise.all([import("cubing/alg"), import("cubing/puzzles")]);
+  const kp = await cube3x3x3.kpuzzle();
+  if (token !== pending) return;
+  stepEl.querySelectorAll<HTMLElement>(".diagram").forEach((el, i) => {
+    const d = ds[i];
+    drawDiagram(
+      el.querySelector<HTMLElement>("[data-pic]")!,
+      topView(kp.defaultPattern().applyAlg(new Alg(d.setup))),
+      d,
+    );
+  });
+}
+
+function showDiagram(i: number) {
+  const s = screens[index];
+  const d = s.diagrams?.[i];
+  if (!d) return;
+  stepEl.querySelectorAll<HTMLElement>(".diagram").forEach((el, n) => el.setAttribute("aria-pressed", String(n === i)));
+  load(s.alg ?? "", "start", d.title, false, d.setup);
 }
 
 function render() {
@@ -90,7 +166,10 @@ function render() {
   backBtn.disabled = index === 0;
   nextBtn.hidden = index === screens.length - 1;
   nextBtn.textContent = index === 0 ? "Start" : "Next";
-  if (s.alg) load(s.alg, "end", `${s.title}: ${s.alg}`, false);
+  if (s.diagrams?.length) {
+    void drawDiagrams(s);
+    showDiagram(0);
+  } else if (s.alg) load(s.alg, "end", `${s.title}: ${s.alg}`, false);
   history.replaceState(null, "", `#${index}`);
 }
 
@@ -112,9 +191,14 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") go(index - 1);
 });
 stepEl.addEventListener("click", (e) => {
+  const pic = (e.target as HTMLElement).closest<HTMLElement>("[data-d]");
+  if (pic) return showDiagram(Number(pic.dataset.d));
   const t = (e.target as HTMLElement).closest<HTMLElement>("[data-alg],[data-move]");
   if (!t) return;
-  if (t.dataset.alg) load(t.dataset.alg, "end", `${t.dataset.name}: ${t.dataset.alg}`, true);
+  if (t.dataset.alg) {
+    const keep = screens[index].diagrams?.length ? lastSetup : "";
+    load(t.dataset.alg, keep ? "start" : "end", `${t.dataset.name}: ${t.dataset.alg}`, true, keep);
+  }
   if (t.dataset.move) {
     const n = NOTATION.find((x) => x.move === t.dataset.move)!;
     $("#notation-text").textContent = `${n.move}: ${n.text}`;
@@ -123,6 +207,7 @@ stepEl.addEventListener("click", (e) => {
 });
 $("#replay").addEventListener("click", () => {
   if (!player || !lastAlg) return;
+  player.experimentalSetupAlg = lastSetup;
   player.experimentalSetupAnchor = lastAnchor;
   player.jumpToStart();
   player.play();
