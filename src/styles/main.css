@@ -675,9 +675,73 @@ input::placeholder {
   flex-wrap: wrap;
   padding: 12px 0 0;
 }
+.alg-row {
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.alg-row:first-of-type {
+  margin-top: 8px;
+}
 .alg-row .label {
   font-weight: 600;
-  min-width: 120px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.alg-row .note {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.alg-row .moves {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  word-spacing: 0.15em;
+}
+.alg-row .btn {
+  min-height: 44px;
+}
+.mv {
+  display: inline-block;
+  min-width: 2ch;
+  margin: 2px 2px 2px 0;
+  padding: 2px 6px;
+  border-radius: 8px;
+  text-align: center;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.mv.gap {
+  margin-left: 10px;
+}
+.mv.now {
+  background: var(--accent-fill);
+  color: #fff;
+}
+.player-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chips.later button {
+  opacity: 0.6;
+}
+.basics {
+  margin-top: 8px;
+}
+.how {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.how li::marker {
+  color: var(--accent);
+  font-weight: 700;
 }
 .chips {
   display: flex;

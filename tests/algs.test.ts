@@ -151,11 +151,25 @@ describe("beginner method", () => {
   });
 });
 
+describe("move groups", () => {
+  it("each chunks list adds up to the number of moves", async () => {
+    const { STEPS } = await import("../src/data/beginner");
+    const grouped = STEPS.flatMap((s) => s.algs).filter((a) => a.chunks);
+    expect(grouped.length).toBeGreaterThan(0);
+    for (const a of grouped) {
+      expect(
+        a.chunks!.reduce((x, y) => x + y, 0),
+        a.name,
+      ).toBe(a.moves.split(/\s+/).length);
+    }
+  });
+});
+
 describe("cross cases", () => {
   it("each case moves the front white edge into place and keeps the other three cross edges", async () => {
     const { STEPS } = await import("../src/data/beginner");
     const cases = STEPS.flatMap((s) => s.algs).filter((a) => a.crossCase);
-    expect(cases.length).toBeGreaterThanOrEqual(10);
+    expect(cases.length).toBe(4);
     for (const a of cases) {
       const o = orbits(await apply(new Alg(a.moves).invert().toString()));
       for (const slot of [1, 2, 3]) {

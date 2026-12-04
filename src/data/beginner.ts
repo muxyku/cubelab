@@ -8,6 +8,8 @@ export interface BeginnerAlg {
   fromSolved?: boolean;
   /** Cross cases only: tests check that the other three cross edges stay in place. */
   crossCase?: boolean;
+  /** Display only: how many moves go in each group, so a long string reads in short pieces. */
+  chunks?: number[];
 }
 /** A small top-down picture of a cube state. */
 export interface Diagram {
@@ -27,70 +29,79 @@ export interface BeginnerStep {
   id: string;
   title: string;
   goal: string;
+  /** Numbered instructions shown before the moves. */
+  how?: string[];
   body: string[];
   algs: BeginnerAlg[];
   tip?: string;
 }
 
-export const NOTATION: { move: string; text: string }[] = [
-  { move: "R", text: "Right face, clockwise." },
+export const NOTATION: { move: string; text: string; later?: boolean }[] = [
+  { move: "R", text: "Right face, clockwise as you look at that face." },
   { move: "R'", text: "An apostrophe means counter-clockwise." },
   { move: "R2", text: "A 2 means a half turn." },
-  { move: "L", text: "Left face, clockwise." },
-  { move: "U", text: "Top face, clockwise." },
-  { move: "D", text: "Bottom face, clockwise." },
-  { move: "F", text: "Front face, clockwise." },
-  { move: "B", text: "Back face, clockwise." },
-  { move: "r", text: "Lower case turns two layers." },
-  { move: "M", text: "Middle slice, in the direction of L." },
-  { move: "x", text: "Rotate the whole cube like R." },
-  { move: "y", text: "Rotate the whole cube like U." },
+  { move: "L", text: "Left face, clockwise as you look at that face." },
+  { move: "U", text: "Top face, clockwise as you look at that face." },
+  { move: "D", text: "Bottom face, clockwise as you look at that face." },
+  { move: "F", text: "Front face, clockwise as you look at that face." },
+  { move: "B", text: "Back face, clockwise as you look at that face." },
+  { move: "r", text: "Lower case turns two layers.", later: true },
+  { move: "M", text: "Middle slice, in the direction of L.", later: true },
+  { move: "x", text: "Rotate the whole cube like R.", later: true },
+  { move: "y", text: "Rotate the whole cube like U.", later: true },
 ];
 
 export const STEPS: BeginnerStep[] = [
   {
     id: "cross",
-    look: "Find the white edge pieces. They have white on one side and another colour on the other.",
-    hold: "Start with white on top. Green faces you.",
-    done: "A white plus sign on top, and each edge's side colour matches the centre below it.",
+    look: "Find the four white edges. Each has white on one side and another colour on the other.",
+    hold: "Start with yellow on top. The centre of the top face is yellow.",
+    done: "A white plus sign on the bottom, and each white edge's side colour matches its centre.",
     diagrams: [
-      { title: "Almost", setup: "R D R' F D' F' L D2 L' B D B' R2 F2", grey: true },
-      { title: "Goal", setup: "R D R' F D' F' L D2 L' B D B'", grey: true },
+      { title: "A daisy", setup: "z2 F2 R2 B2 L2 U", grey: true },
+      { title: "Petals matched", setup: "z2 F2 R2 B2 L2", grey: true },
     ],
     title: "White cross",
-    goal: "Make a white cross on the top face. Each edge's side colour matches its centre.",
+    goal: "Make a white cross on the bottom. First build a daisy on top, then drop each petal down.",
+    how: [
+      "Part 1, the daisy: bring all four white edges to the top layer with white facing up. They form a flower around the yellow centre.",
+      "Pick a white edge that is not on top yet. Turn the whole cube so it is at the front. Turn the top layer until the top front spot is empty.",
+      "Use the row below that matches where the edge is. Repeat for all four edges.",
+      "Part 2, the drop: turn the top layer until one petal's side colour matches the centre below it. Turn that face twice. Repeat until all four petals are down.",
+    ],
     body: [
-      "Turn the whole cube sideways until the centre that matches the edge's other colour is in front. Keep white on top. The edge belongs at the top front.",
-      "Find where the edge is now and use the matching row below. Each row keeps the cross edges you have already built.",
-      "An edge in the top layer in the wrong place: turn the face above it a half turn to push it to the bottom, then use the bottom rows.",
-      "When the cross is done, flip the cube so white is on the bottom.",
+      "A white edge that is in the top layer with white on the side: turn the face above it once. That drops it into the middle layer, and you can use the middle layer rows.",
+      "If you turn the cube to bring an edge to the front, the petals you already have stay where they are.",
+      "The red and white edge belongs between the red and white centres.",
     ],
     algs: [
       {
-        name: "Bottom, white facing down",
+        name: "On the bottom, white facing down",
         moves: "F2",
-        note: "Turn D until the edge is under the front centre first.",
+        note: "Turn the bottom layer until the edge is at the front bottom.",
         fromSolved: true,
         crossCase: true,
       },
       {
-        name: "Bottom, white facing sideways",
+        name: "On the bottom, white facing the side",
         moves: "R' D R F'",
-        note: "Turn D until the edge is at the front bottom first.",
+        note: "Turn the bottom layer until the edge is at the front bottom.",
         fromSolved: true,
         crossCase: true,
       },
-      { name: "Front right, white facing front", moves: "U' R U", fromSolved: true, crossCase: true },
-      { name: "Front right, white facing right", moves: "F'", fromSolved: true, crossCase: true },
-      { name: "Front left, white facing front", moves: "U L' U'", fromSolved: true, crossCase: true },
-      { name: "Front left, white facing left", moves: "F", fromSolved: true, crossCase: true },
-      { name: "Back right, white facing back", moves: "U' R' U", fromSolved: true, crossCase: true },
-      { name: "Back right, white facing right", moves: "R2 F' R2", fromSolved: true, crossCase: true },
-      { name: "Back left, white facing back", moves: "U L U'", fromSolved: true, crossCase: true },
-      { name: "Back left, white facing left", moves: "U2 B' U2", fromSolved: true, crossCase: true },
-      { name: "Top front, white facing front", moves: "U L U' F", fromSolved: true, crossCase: true },
+      {
+        name: "Middle layer, front right, white on the right",
+        moves: "F'",
+        fromSolved: true,
+        crossCase: true,
+      },
+      {
+        name: "Middle layer, front right, white on the front",
+        moves: "U' R U",
+        fromSolved: true,
+        crossCase: true,
+      },
     ],
-    tip: "The red and white edge belongs between the red and white centres.",
   },
   {
     id: "corners",
@@ -106,6 +117,7 @@ export const STEPS: BeginnerStep[] = [
       "If no white corner is in the top layer, or one sits in the white layer in the wrong place or twisted, hold it at the front right and run the move once. That lifts it to the top layer, and you can place it as above.",
     ],
     algs: [{ name: "Insert corner", moves: "R U R' U'", note: "Repeat 1 to 5 times" }],
+    tip: "Keep the white layer on the bottom the whole time.",
   },
   {
     id: "middle",
@@ -121,8 +133,8 @@ export const STEPS: BeginnerStep[] = [
       "If an edge is already in the middle layer but in the wrong place or flipped, hold it at the front right and run the first algorithm once. That pushes it up to the top layer, and you can place it again.",
     ],
     algs: [
-      { name: "Edge goes right", moves: "U R U' R' U' F' U F" },
-      { name: "Edge goes left", moves: "U' L' U L U F U' F'" },
+      { name: "Edge goes right", moves: "U R U' R' U' F' U F", chunks: [4, 4] },
+      { name: "Edge goes left", moves: "U' L' U L U F U' F'", chunks: [4, 4] },
     ],
   },
   {
@@ -141,7 +153,9 @@ export const STEPS: BeginnerStep[] = [
     body: [
       "Hold an L-shape with the yellow edges at the back and left, or hold a line horizontally. Repeat until the cross appears.",
     ],
-    algs: [{ name: "Make the cross", moves: "F R U R' U' F'", note: "Up to 3 times", keepsF2L: true }],
+    algs: [
+      { name: "Make the cross", moves: "F R U R' U' F'", note: "Up to 3 times", keepsF2L: true, chunks: [1, 4, 1] },
+    ],
   },
   {
     id: "yellow-edges",
@@ -157,7 +171,15 @@ export const STEPS: BeginnerStep[] = [
     body: [
       "Turn U until two edges match. If they sit side by side, hold them at the back and right. If they sit opposite, or only one or none match, run the algorithm once from any side and try again.",
     ],
-    algs: [{ name: "Swap edges", moves: "R U R' U R U2 R' U", note: "Repeat until all four match", keepsF2L: true }],
+    algs: [
+      {
+        name: "Swap edges",
+        moves: "R U R' U R U2 R' U",
+        note: "Repeat until all four match",
+        keepsF2L: true,
+        chunks: [4, 4],
+      },
+    ],
   },
   {
     id: "yellow-corners-place",
@@ -171,7 +193,7 @@ export const STEPS: BeginnerStep[] = [
       "Find a corner whose three colours match the three faces around it, and hold it at the front right. Run the algorithm.",
       "If no corner is correct, run it once from any angle and look again.",
     ],
-    algs: [{ name: "Cycle corners", moves: "U R U' L' U R' U' L", keepsF2L: true }],
+    algs: [{ name: "Cycle corners", moves: "U R U' L' U R' U' L", keepsF2L: true, chunks: [4, 4] }],
   },
   {
     id: "yellow-corners-twist",
@@ -189,6 +211,6 @@ export const STEPS: BeginnerStep[] = [
       "Turn only U to bring the next corner forward. The cube looks scrambled until the last corner is done.",
     ],
     algs: [{ name: "Twist corner", moves: "R' D' R D", note: "Repeat 2 or 4 times per corner" }],
-    tip: "A final U turn finishes the cube.",
+    tip: "The cube looks scrambled until the last corner is done. Do not turn the whole cube. A final U turn finishes it.",
   },
 ];
