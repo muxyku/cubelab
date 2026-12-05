@@ -165,6 +165,64 @@ describe("move groups", () => {
   });
 });
 
+describe("learn parts", () => {
+  it("every part has a short sentence and points at things that exist", async () => {
+    const { STEPS } = await import("../src/data/beginner");
+    for (const s of STEPS) {
+      expect(s.parts.length, s.id).toBeGreaterThanOrEqual(3);
+      for (const p of s.parts) {
+        expect(p.text.length, `${s.id}: ${p.text}`).toBeLessThanOrEqual(90);
+        if (p.diagram !== undefined) expect(s.diagrams[p.diagram], `${s.id}: diagram`).toBeDefined();
+        if (p.alg !== undefined) expect(s.algs[p.alg], `${s.id}: alg`).toBeDefined();
+        if (p.choose === "algs") expect(s.algs.length, `${s.id}: algs to pick`).toBeGreaterThan(1);
+        if (p.choose === "diagrams") expect(s.diagrams.length, `${s.id}: diagrams to pick`).toBeGreaterThan(1);
+      }
+    }
+  });
+  it("every move in every algorithm has a plain-words sentence", async () => {
+    const { STEPS, moveWords, legend } = await import("../src/data/beginner");
+    for (const a of STEPS.flatMap((s) => s.algs)) {
+      for (const m of a.moves.split(/\s+/)) expect(moveWords(m), `${a.name}: ${m}`).toMatch(/^Turn the .+\.$/);
+      expect(legend(a.moves), a.name).toMatch(/is the/);
+    }
+  });
+  it("turn directions match the cube: R moves the front edge up, U moves the front to the left", async () => {
+    const { moveWords } = await import("../src/data/beginner");
+    expect(moveWords("R")).toContain("front edge goes up");
+    expect(moveWords("R'")).toContain("front edge goes down");
+    expect(moveWords("U")).toContain("front goes to the left");
+    expect(moveWords("F")).toContain("top goes to the right");
+    expect(moveWords("B2")).toContain("half turn");
+  });
+  it("the plain-words directions agree with the real cube", async () => {
+    // Edge slots: UF UR UB UL DF DR DB DL FR FL BR BL. Each row: move, where an edge goes, and which edge.
+    const cases: [string, number, number][] = [
+      ["R", 1, 8], // front-right edge goes up
+      ["L", 7, 9], // front-left edge goes down
+      ["U", 3, 0], // front-top edge goes to the left
+      ["D", 5, 4], // front-bottom edge goes to the right
+      ["F", 8, 0], // top-front edge goes to the right
+      ["B", 11, 2], // top-back edge goes to the left
+    ];
+    for (const [move, slot, piece] of cases) {
+      expect(orbits(await apply(move)).EDGES.pieces[slot], move).toBe(piece);
+    }
+  });
+  it("each step ends with a check line", async () => {
+    const { STEPS } = await import("../src/data/beginner");
+    for (const s of STEPS) expect(s.parts.at(-1)?.check, s.id).toBeTruthy();
+  });
+  it("every algorithm can be reached from some part", async () => {
+    const { STEPS } = await import("../src/data/beginner");
+    for (const s of STEPS) {
+      if (!s.algs.length) continue;
+      const picks = s.parts.some((p) => p.choose === "algs");
+      const shown = new Set(s.parts.filter((p) => p.alg !== undefined).map((p) => p.alg));
+      s.algs.forEach((_, i) => expect(picks || shown.has(i), `${s.id}: alg ${i}`).toBe(true));
+    }
+  });
+});
+
 describe("cross cases", () => {
   it("each case moves the front white edge into place and keeps the other three cross edges", async () => {
     const { STEPS } = await import("../src/data/beginner");

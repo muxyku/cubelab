@@ -37,7 +37,7 @@ export function initChrome(active: string) {
     <div class="inner">
       <a class="brand" href="index.html"><span class="logo" aria-hidden="true">${logo}</span><span class="word">CubeLab</span></a>
       <nav aria-label="Main">
-        ${NAV.map(([id, href, label]) => `<a href="${href}" ${id === active ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
+        ${NAV.map(([id, href, label]) => `<a href="${href}" data-page="${id}" ${id === active ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
         <button class="icon-btn" id="theme-btn" aria-label="Switch between light and dark" title="Switch between light and dark">${ICON}</button>
       </nav>
     </div>`;

@@ -277,7 +277,9 @@ const fsSupported = Boolean(document.fullscreenEnabled);
 fsBtn.hidden = !fsSupported;
 const syncFs = () => {
   const on = document.fullscreenElement === area;
-  fsBtn.textContent = on ? "Exit full screen" : "Full screen";
+  const label = on ? "Exit full screen" : "Full screen";
+  fsBtn.setAttribute("aria-label", label);
+  fsBtn.title = label;
   fsBtn.setAttribute("aria-pressed", String(on));
 };
 fsBtn.addEventListener("click", () => {

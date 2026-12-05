@@ -56,7 +56,6 @@ let query = "";
 const setsEl = $("#sets");
 const casesEl = $("#cases");
 const detailEl = $("#detail");
-const countEl = $("#count");
 const hintEl = $("#hint");
 const groupSel = $<HTMLSelectElement>("#group");
 const statusSel = $<HTMLSelectElement>("#status");
@@ -95,9 +94,6 @@ function visible(): AlgCase[] {
 function renderGrid() {
   if (!current) return;
   const cases = visible();
-  const done = current.cases.filter((c) => progress[c.id] === "learned").length;
-  const going = current.cases.filter((c) => progress[c.id] === "learning").length;
-  countEl.textContent = `${cases.length} ${cases.length === 1 ? "case" : "cases"} · ${done} of ${current.cases.length} learned${going ? `, ${going} learning` : ""}`;
   hintEl.textContent = HINTS[current.id] ?? "";
   if (!cases.length) {
     casesEl.innerHTML = `<div class="empty">No cases match your filters.</div>`;
@@ -162,8 +158,19 @@ function buildShell() {
   detailEl.innerHTML = `
     <button class="btn small sheet-close" id="close">Done</button>
     <div class="card focus" id="detail-head"></div>
-    <div class="player-box">
-      <button class="btn small view-toggle" id="vt">${view3D ? "Show 2D" : "Show 3D"}</button>
+    <div class="player-box stage">
+      <div class="stage-bar">
+        <div class="seg" id="vt" role="group" aria-label="View">
+          <button data-view="3D" aria-pressed="${view3D}">3D</button>
+          <button data-view="2D" aria-pressed="${!view3D}">2D</button>
+        </div>
+        <div class="stage-actions">
+          <button class="btn small" id="replay" title="Replay the algorithm">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" /></svg>Replay
+          </button>
+          <button class="btn small" id="speed" title="Change speed">${tempo}x speed</button>
+        </div>
+      </div>
       <div class="player-host" id="big-player">${placeholderHTML("Loading cube")}</div>
     </div>
     <div id="detail-body"></div>`;
@@ -197,7 +204,6 @@ function renderDetail() {
     <div class="card">
       <div class="alg-actions" style="margin-top: 0">
         <button class="btn small" id="copy">Copy</button>
-        <button class="btn small" id="speed">${tempo}x speed</button>
       </div>
       <div class="seg" style="margin-top: 16px" role="group" aria-label="Progress">
         ${(["new", "learning", "learned"] as const)
@@ -318,7 +324,7 @@ detailEl.addEventListener("click", (e) => {
   if (t.closest("#close")) return select(null);
   if (t.closest("#prev")) return step(-1);
   if (t.closest("#next")) return step(1);
-  if (t.closest("#alg") && player && selected) {
+  if (t.closest("#alg, #replay") && player && selected) {
     setPlayerAlg(player, selected.algs[0].moves);
     return void player.play();
   }
@@ -329,10 +335,12 @@ detailEl.addEventListener("click", (e) => {
     setTimeout(() => (b.textContent = "Copy"), 1200);
     return;
   }
-  if (t.closest("#vt")) {
-    view3D = !view3D;
+  const view = t.closest<HTMLElement>("[data-view]")?.dataset.view;
+  if (view) {
+    view3D = view === "3D";
     if (player) player.visualization = view3D ? "3D" : "2D";
-    t.closest("#vt")!.textContent = view3D ? "Show 2D" : "Show 3D";
+    for (const b of detailEl.querySelectorAll<HTMLElement>("[data-view]"))
+      b.setAttribute("aria-pressed", String(b.dataset.view === view));
     return;
   }
   if (t.closest("#speed")) {

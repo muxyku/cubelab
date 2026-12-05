@@ -47,21 +47,33 @@
             <button class="btn small" id="new-scramble">New scramble</button>
             <button class="btn small" id="toggle-preview" aria-pressed="false">Show preview</button>
             <button class="btn quiet small" id="reveal" hidden>Reveal case</button>
-            <button class="btn small" id="fs" aria-pressed="false">Full screen</button>
           </div>
           <div id="preview-wrap" hidden style="width: 180px; margin: 0 auto 12px">
             <div class="player-host" id="preview"></div>
           </div>
-          <div
-            class="timer-face"
-            id="face"
-            tabindex="0"
-            role="button"
-            aria-label="Timer. Hold space, or press and hold, until green. Release to start. Press again to stop."
-          >
-            <div class="time" id="time">0.00</div>
-            <div class="hint" id="hint">Hold space until it turns green</div>
-            <div class="face-stats" id="face-stats" aria-hidden="true"></div>
+          <div class="face-wrap">
+            <button class="icon-btn fs-btn" id="fs" aria-pressed="false" aria-label="Full screen" title="Full screen">
+              <svg class="i fs-in" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"
+                /></svg
+              ><svg class="i fs-out" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 8h3a2 2 0 0 0 2-2V3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M21 16h-3a2 2 0 0 0-2 2v3"
+                />
+              </svg>
+            </button>
+            <div
+              class="timer-face"
+              id="face"
+              tabindex="0"
+              role="button"
+              aria-label="Timer. Hold space, or press and hold, until green. Release to start. Press again to stop."
+            >
+              <div class="time" id="time">0.00</div>
+              <div class="hint" id="hint">Hold space until it turns green</div>
+              <div class="face-stats" id="face-stats" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="penalty-row" id="penalties" hidden>
             <button class="btn small" data-pen="2">+2</button>

@@ -31,25 +31,26 @@
     <meta name="twitter:card" content="summary" />
   </head>
   <body>
-    <main>
-      <h1 class="page-title">Learn the cube</h1>
-      <div class="two-col">
-        <div>
-          <div class="dots" id="dots" role="group" aria-label="Steps"></div>
-          <section class="card" id="step" aria-live="polite"></section>
+    <main class="learn">
+      <h1 class="sr-only">Learn the cube</h1>
+      <div class="learn-head">
+        <span class="learn-where" id="where"></span>
+        <span class="learn-part" id="part-count"></span>
+      </div>
+      <div class="dots" id="dots" role="group" aria-label="Steps"></div>
+      <div class="learn-grid">
+        <div class="learn-cube">
+          <div class="player-box"><div class="player-host" id="player-host"></div></div>
+          <p class="caption" id="player-caption">Drag the cube to look around.</p>
+          <p class="caption" id="orient">Start view: yellow on top, green in front.</p>
+        </div>
+        <div class="learn-side">
+          <section class="card learn-card" id="step" aria-live="polite"></section>
           <div class="wizard-nav">
-            <button class="btn" id="back">Back</button>
-            <button class="btn primary" id="next">Next</button>
+            <button class="btn big" id="back">Back</button>
+            <button class="btn big primary" id="next">Next</button>
           </div>
         </div>
-        <aside class="sticky" aria-label="3D cube">
-          <div class="player-box"><div class="player-host" id="player-host"></div></div>
-          <p class="small muted" style="margin-top: 10px" id="player-caption">Drag the cube to rotate it.</p>
-          <div class="player-actions">
-            <button class="btn small" id="replay">Replay</button>
-            <button class="btn small" id="slow" aria-pressed="false">Slow: off</button>
-          </div>
-        </aside>
       </div>
     </main>
     <script type="module" src="/src/learn.ts"></script>
