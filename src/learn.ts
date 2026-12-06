@@ -9,7 +9,8 @@ import type { TwistyPlayer } from "cubing/twisty";
 
 initChrome("learn");
 
-type ScreenPart = Part & { kind?: "notation" | "end" };
+/** `pick` shows text buttons for the diagrams from `from` up to, not including, `to`. */
+type ScreenPart = Part & { kind?: "notation" | "end"; pick?: { from: number; to: number } };
 
 interface Screen {
   title: string;
@@ -29,11 +30,27 @@ const only = (edge: number | null, corner: number | null, centre: number | null)
   return `EDGES:${mark(12, edge)},CORNERS:${mark(8, corner)},CENTERS:${mark(6, centre)}`;
 };
 
+/** Keeps the listed pieces and greys out the rest. Numbers are piece indexes in cubing.js order. */
+const keep = (edges: number[], corners: number[], centres: number[]) => {
+  const mark = (n: number, k: number[]) => Array.from({ length: n }, (_, i) => (k.includes(i) ? "-" : "I")).join("");
+  return `EDGES:${mark(12, edges)},CORNERS:${mark(8, corners)},CENTERS:${mark(6, centres)}`;
+};
+/** After z2 the pieces of the old bottom layer are on top. */
+const TOP_LAYER = keep([4, 5, 6, 7], [4, 5, 6, 7], [5]);
+const MIDDLE_LAYER = keep([8, 9, 10, 11], [], [1, 2, 3, 4]);
+const BOTTOM_LAYER = keep([0, 1, 2, 3], [0, 1, 2, 3], [0]);
+
 const basicsDiagrams: Diagram[] = [
   { title: "A centre", setup: "z2", ring: ["t4"], focus: only(null, null, 5) },
   { title: "An edge", setup: "z2", ring: ["t7", "f1"], focus: only(4, null, null) },
   { title: "A corner", setup: "z2", ring: ["t8", "f2", "r2"], focus: only(null, 5, null) },
   { title: "Hold it like this", setup: "z2", hold: true },
+  { title: "Top layer", setup: "z2", focus: TOP_LAYER },
+  { title: "Middle layer", setup: "z2", focus: MIDDLE_LAYER },
+  { title: "Bottom layer", setup: "z2", focus: BOTTOM_LAYER },
+  { title: "White and yellow", setup: "z2", focus: keep([], [], [0, 5]) },
+  { title: "Red and orange", setup: "z2", focus: keep([], [], [1, 3]) },
+  { title: "Green and blue", setup: "z2", focus: keep([], [], [2, 4]) },
 ];
 
 const basics: Screen = {
@@ -47,12 +64,17 @@ const basics: Screen = {
     { text: "Edges have 2 colours. Corners have 3.", hint: "You solve pieces, not single stickers.", diagram: 1 },
     {
       text: "A layer is one row of the cube.",
-      hint: "Top, middle and bottom. You will solve the cube one layer at a time.",
+      hint: "Top, middle and bottom. You will solve the cube one layer at a time. Tap one to see it.",
+      pick: { from: 4, to: 7 },
     },
-    { text: "Opposite colours.", hint: "White and yellow, red and orange, blue and green." },
     {
-      text: "Hold your cube like the one above.",
-      hint: "Yellow on top, green in front. Turn your cube until it matches. Keep it that way unless a step says otherwise.",
+      text: "Opposite colours.",
+      hint: "Each colour has one opposite. Tap a pair to see it. Drag the cube to find both centres.",
+      pick: { from: 7, to: 10 },
+    },
+    {
+      text: "Hold your cube like the cube on screen.",
+      hint: "Yellow on top, green in front. Turn your cube until it matches. This view stays fixed. Keep your cube that way unless a step says otherwise.",
       diagram: 3,
     },
   ],
@@ -211,6 +233,17 @@ const ready = mountWhenVisible($("#player-host"), { alg: "", anchor: "start", co
   });
 });
 
+/** Locks the camera at its default angle, or lets the user drag it. */
+function setLocked(locked: boolean) {
+  void ready.then((p) => {
+    p.experimentalDragInput = locked ? "none" : "auto";
+    if (locked) {
+      p.cameraLatitude = 35;
+      p.cameraLongitude = 25;
+    }
+  });
+}
+
 /** Puts the cube in the state `setup` produces from solved, with `alg` ready to play. */
 function setCube(setup: string, alg: string, play: boolean, focus?: string) {
   void ready.then((p) => {
@@ -289,6 +322,8 @@ function playAll() {
 }
 
 let pending = 0;
+/** Moves already tapped on the notation part, so each tap builds on the last. */
+let applied: string[] = [];
 /** Draws each picture from the real cube state, so it always matches the 3D cube. */
 async function drawDiagrams(s: Screen) {
   const token = ++pending;
@@ -309,7 +344,8 @@ function showDiagram(s: Screen, i: number) {
   if (!d) return;
   scene = null;
   mode = "idle";
-  caption.textContent = d.title;
+  caption.textContent = d.hold ? "Hold your cube like this" : d.title;
+  setLocked(!!d.hold);
   setCube(d.setup, "", false, d.focus);
 }
 
@@ -320,6 +356,14 @@ function partHTML(s: Screen, part: ScreenPart): string {
     body = `<div class="picks">${s.diagrams
       .map((d, n) => (d.hold ? "" : diagramButton(d, n, n === 0)))
       .join("")}</div>`;
+  } else if (part.pick) {
+    body = `<div class="picks col">${s.diagrams
+      .slice(part.pick.from, part.pick.to)
+      .map(
+        (d, n) =>
+          `<button class="pick-alg" data-d="${part.pick!.from + n}" aria-pressed="${n === 0}"><span>${esc(d.title)}</span></button>`,
+      )
+      .join("")}</div>`;
   } else if (part.choose === "algs") {
     body = `<div class="picks col">${s.algs.map((a, n) => algButton(a, n, false)).join("")}</div><div id="picked"></div>`;
   } else if (part.alg !== undefined) {
@@ -327,6 +371,7 @@ function partHTML(s: Screen, part: ScreenPart): string {
   } else if (part.kind === "notation") {
     body = `<div class="tiles letters">${moveButtons(NOTATION.filter((n) => !n.later))}</div>
       <p class="sub small" id="notation-text">An apostrophe means counter-clockwise. A 2 means a half turn.</p>
+      <button class="btn small" id="reset-cube">Reset cube</button>
       <details class="help"><summary>More moves, for later</summary><div class="tiles letters">${moveButtons(NOTATION.filter((n) => n.later))}</div></details>`;
   } else if (part.kind === "end") {
     body = `<div class="actions-row"><a class="btn big accent" href="algs.html?set=twolook-oll">Learn 2-look OLL</a><a class="btn big" href="timer.html">Open the timer</a></div>`;
@@ -344,6 +389,8 @@ function render() {
   scene = null;
   mode = "idle";
   picked = -1;
+  applied = [];
+  setLocked(false);
   stepEl.innerHTML = partHTML(s, part);
   whereEl.textContent = s.label;
   partCountEl.textContent = `Part ${pi + 1} of ${s.parts.length}`;
@@ -367,6 +414,8 @@ function render() {
     const setup = part.diagram !== undefined ? s.diagrams[part.diagram]?.setup : undefined;
     void loadAlg(a, setup, a.name);
     applySlow();
+  } else if (part.pick) {
+    showDiagram(s, part.pick.from);
   } else if (part.diagram !== undefined) {
     showDiagram(s, part.diagram);
   } else if (part.kind === "notation" || part.kind === "end") {
@@ -416,8 +465,8 @@ stepEl.addEventListener("click", (e) => {
   if (pic) {
     const i = Number(pic.dataset.d);
     stepEl
-      .querySelectorAll<HTMLElement>(".pick-pic")
-      .forEach((el, n) => el.setAttribute("aria-pressed", String(n === i)));
+      .querySelectorAll<HTMLElement>("[data-d]")
+      .forEach((el) => el.setAttribute("aria-pressed", String(Number(el.dataset.d) === i)));
     return showDiagram(s, i);
   }
   const alg = target.closest<HTMLElement>("[data-a]");
@@ -439,8 +488,15 @@ stepEl.addEventListener("click", (e) => {
     caption.textContent = `Move ${n.move}`;
     scene = null;
     mode = "idle";
-    setCube("z2", n.move, true);
+    setCube(["z2", ...applied].join(" "), n.move, true);
+    applied.push(n.move);
     return;
+  }
+  if (target.closest("#reset-cube")) {
+    applied = [];
+    caption.textContent = DEFAULT_CAPTION;
+    $("#notation-text").textContent = "An apostrophe means counter-clockwise. A 2 means a half turn.";
+    return setCube("z2", "", false);
   }
   if (target.closest("[data-restart]")) return go(si, 0);
   const tile = target.closest<HTMLElement>(".tiles .mv");
