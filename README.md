@@ -4,11 +4,11 @@ CubeLab is a free 3x3 Rubik's Cube site. It has a step-by-step beginner guide, a
 
 ## What's in it
 
-| Page       | What it does                                                                                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Learn      | Seven beginner steps. Each step shows a picture of what to look for, the same state on the 3D cube, and the moves to run.                                                                          |
-| Algorithms | 2-look OLL and PLL, all 41 F2L cases, all 57 OLL cases, all 21 PLL cases, 40 COLL cases and 472 ZBLL cases. Pick a case to see it on the cube, replay the moves, copy them and mark your progress. |
-| Timer      | WCA-style inspection, ao5, ao12 and ao100, +2 and DNF, practice scrambles for OLL and PLL, JSON and CSV export and import.                                                                         |
+| Page       | What it does                                                                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Learn      | Cube basics, move notation and seven beginner steps. Each step is split into short parts with one idea each. A part shows the same state on the 3D cube, highlights the pieces to look at, and lists the moves to run.               |
+| Algorithms | 2-look OLL and PLL, all 41 F2L cases, all 57 OLL cases, all 21 PLL cases, 40 COLL cases and 472 ZBLL cases. Pick a case to see it on the cube in 3D or 2D, replay the moves at a speed you choose, copy them and mark your progress. |
+| Timer      | WCA-style inspection, ao5, ao12 and ao100, +2 and DNF, practice scrambles for OLL and PLL, JSON and CSV export and import, full screen, and undo after you delete a solve.                                                           |
 
 Each algorithm page lists solvers who use that stage, with their current WCA world rank.
 
@@ -31,13 +31,16 @@ Each algorithm page lists solvers who use that stage, with their current WCA wor
 
 **WCA data.** Solver ranks come from the official WCA API and are cached for 24 hours. A dated snapshot is shown if the request fails. Each solver entry in `src/data/solvers.ts` has a WCA ID and a source for the method claim, because the WCA does not record which method a competitor uses.
 
-**Design.** Light theme by default, with a dark theme you can switch to. System fonts, one accent colour, and the cube's own colours as the only decoration. Colour letters can be turned on in the footer.
+**Design.** Light theme by default, with a dark theme you can switch to. Inter and JetBrains Mono fonts, one accent colour, and the cube's own colours as the only decoration. Colour letters can be turned on in the footer.
 
 ## Project layout
 
 ```
 src/data/        algorithm sets, beginner steps and solver entries
 src/cube/        3D player, state reading and SVG drawing
+src/learn.ts     Learn page: parts, highlights and move tiles
+src/ui/          shared dialogs
+src/styles/      the one stylesheet
 src/algs/        algorithm browser
 src/timer/       timer, stats, scrambles and storage
 src/wca/         WCA API client
