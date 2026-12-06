@@ -41,6 +41,35 @@ let ignoreRelease = false; // swallow the release that belongs to the press that
 const solves = () => db.solves[db.active];
 const save = () => void saveDB(db);
 
+/* ---------- undo for deleted solves ---------- */
+const undoEl = document.querySelector<HTMLElement>("#undo")!;
+let undoTimer = 0;
+function offerUndo(session: string, index: number, removed: Solve, label: number) {
+  clearTimeout(undoTimer);
+  undoEl.replaceChildren();
+  const msg = document.createElement("span");
+  msg.textContent = `Solve ${label} deleted.`;
+  const btn = document.createElement("button");
+  btn.className = "btn small";
+  btn.textContent = "Undo";
+  btn.addEventListener("click", () => {
+    const list = db.solves[session];
+    if (!list) return;
+    list.splice(Math.min(index, list.length), 0, removed);
+    save();
+    renderAll();
+    hideUndo();
+  });
+  undoEl.append(msg, btn);
+  undoEl.hidden = false;
+  undoTimer = window.setTimeout(hideUndo, 8000);
+}
+function hideUndo() {
+  clearTimeout(undoTimer);
+  undoEl.hidden = true;
+  undoEl.replaceChildren();
+}
+
 /* ---------- options ---------- */
 for (const [el, k] of [
   [optInspect, "inspect"],
@@ -302,7 +331,8 @@ penaltiesEl.addEventListener("click", (e) => {
   const last = solves()[solves().length - 1];
   if (!last) return;
   if (t.id === "del-last") {
-    solves().pop();
+    const removed = solves().pop()!;
+    offerUndo(db.active, solves().length, removed, solves().length + 1);
     penaltiesEl.hidden = true;
     setFace("", "0.00", HINT_IDLE);
   } else if (t.dataset.pen) {
@@ -318,7 +348,10 @@ $("#reveal").addEventListener("click", () => {
 $("#times").addEventListener("click", (e) => {
   const id = (e.target as HTMLElement).closest<HTMLElement>("[data-del]")?.dataset.del;
   if (!id) return;
-  db.solves[db.active] = solves().filter((s) => String(s.id) !== id);
+  const idx = solves().findIndex((s) => String(s.id) === id);
+  if (idx < 0) return;
+  const [removed] = solves().splice(idx, 1);
+  offerUndo(db.active, idx, removed, idx + 1);
   save();
   renderAll();
 });
@@ -359,9 +392,9 @@ $("#del-session").addEventListener("click", async () => {
     );
   const cur = db.sessions.find((s) => s.id === db.active)!;
   const ok = await confirmDialog({
-    title: `Delete "${cur.name}"?`,
+    title: `Delete “${cur.name}”?`,
     message: `Its ${solves().length} solves will be removed. This cannot be undone.`,
-    confirm: "Delete",
+    confirm: "Delete session",
     danger: true,
   });
   if (!ok) return;
@@ -376,7 +409,7 @@ $("#clear").addEventListener("click", async () => {
   const ok = await confirmDialog({
     title: "Clear this session?",
     message: `All ${solves().length} solves will be removed. This cannot be undone.`,
-    confirm: "Clear",
+    confirm: "Clear session",
     danger: true,
   });
   if (!ok) return;

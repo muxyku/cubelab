@@ -49,7 +49,7 @@ export function promptDialog(o: Base & { label: string; value: string }): Promis
 export function noticeDialog(title: string, message: string): Promise<void> {
   return new Promise((resolve) => {
     const d = open(`<form method="dialog"><h2>${esc(title)}</h2><p class="muted">${esc(message)}</p>
-      <div class="row"><button class="btn primary" value="ok" autofocus>OK</button></div></form>`);
+      <div class="row"><button class="btn primary" value="ok" autofocus>Close</button></div></form>`);
     d.addEventListener("close", () => resolve());
   });
 }
