@@ -48,9 +48,37 @@ export function initChrome(active: string) {
 
   const footer = document.createElement("footer");
   footer.className = "site-footer";
+  const link = (href: string, label: string) => `<li><a href="${href}">${label}</a></li>`;
   footer.innerHTML = `
-    <p>Ranks from the <a href="https://www.worldcubeassociation.org/results/rankings/333/average">World Cube Association</a>. Cube and scrambles by <a href="https://js.cubing.net/cubing/">cubing.js</a>.</p>
-    <p>More algorithms on the <a href="https://www.speedsolving.com/wiki/index.php/AlgDatabase">Speedsolving wiki</a>.</p>`;
+    <div class="inner">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="logo" aria-hidden="true">${logo}</span><span class="word">CubeLab</span></a>
+        <p>Learn to solve the 3x3 cube, find algorithms and time your solves.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Pages</h2>
+        <ul>
+          ${link("index.html", "Home")}
+          ${NAV.map(([, href, label]) => link(href, label)).join("")}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Sources</h2>
+        <ul>
+          ${link("https://www.worldcubeassociation.org/results/rankings/333/average", "WCA rankings")}
+          ${link("https://js.cubing.net/cubing/", "cubing.js")}
+          ${link("https://www.speedsolving.com/wiki/index.php/AlgDatabase", "Speedsolving wiki")}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Settings</h2>
+        <div class="footer-settings"></div>
+      </div>
+    </div>
+    <div class="inner footer-bottom">
+      <p>Made by Max.</p>
+      <p>&copy; ${new Date().getFullYear()} CubeLab. <a href="https://github.com/muxyku/cubelab">Source on GitHub</a> under the <a href="https://github.com/muxyku/cubelab/blob/main/LICENSE">MIT License</a>.</p>
+    </div>`;
   const letters = document.createElement("button");
   letters.className = "btn quiet small";
   const on = localStorage.getItem("cubelab-letters") === "1";
@@ -60,7 +88,7 @@ export function initChrome(active: string) {
     localStorage.setItem("cubelab-letters", on ? "0" : "1");
     location.reload();
   });
-  footer.append(letters);
+  footer.querySelector(".footer-settings")!.append(letters);
   document.body.append(footer);
 }
 
